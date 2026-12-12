@@ -37,9 +37,11 @@ jobs:
           NDK_VERSION="$(sed -n 's/.*ndkVersion = "\(.*\)"/\1/p' android/app/build.gradle.kts)"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION"
+          ls -la "$ANDROID_HOME/ndk/$NDK_VERSION" || echo MISSING
+          cat "$ANDROID_HOME/ndk/$NDK_VERSION/source.properties" || echo NO_PROPS
 
       - name: Build debug APK
-        run: flutter build apk --debug
+        run: flutter build apk --debug --stacktrace
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
