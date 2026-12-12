@@ -1,26 +1,38 @@
 name: Pub Get Diff
+
 on:
   workflow_dispatch:
 
 permissions:
   contents: write
+
 jobs:
   pubget:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
+
       - name: Read Flutter version
         id: flutter_version
         shell: bash
         run: echo "version=$(tr -d '\n' < .flutter-version)" >> "$GITHUB_OUTPUT"
+
       - name: Setup Java
         uses: actions/setup-java@v4
-        with: { distribution: "temurin", java-version: "17" }
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
-        with: { flutter-version: ${{ steps.flutter_version.outputs.version }}, cache: true }
+        with:
+          flutter-version: ${{ steps.flutter_version.outputs.version }}
+          cache: true
+
       - name: Pub get
         run: flutter pub get
+
       - name: Commit updated lockfile
         run: |
           git config user.name "github-actions[bot]"
