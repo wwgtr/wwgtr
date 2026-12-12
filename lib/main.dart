@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 import 'package:my_quran/app/font_size_controller.dart';
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/app/pages/dashboard_page.dart';
@@ -77,6 +78,10 @@ Future<void> main() async {
     await BrowserContextMenu.disableContextMenu();
   }
 
+  // Warm up the liquid-glass shaders so the first glass surface on screen
+  // doesn't paint a frame or two of FakeGlass while they compile.
+  await LiquidGlass.precache();
+
   runApp(MyApp(lastPosition, settingsController));
 }
 
@@ -130,7 +135,15 @@ class MyApp extends StatelessWidget {
                       displayColor: context.colorScheme.onSurface,
                     ),
                   ),
-                  child: child!,
+                  // One shared glass layer for the whole app: every
+                  // GlassSurface/GlassCard/GlassAppBar below samples this
+                  // single backdrop instead of each paying for its own.
+                  child: LiquidGlassLayer(
+                    settings: LiquidGlassSettings.ios27Regular(
+                      brightness: Theme.of(context).brightness,
+                    ),
+                    child: child!,
+                  ),
                 ),
               ),
               home: DashboardPage(
