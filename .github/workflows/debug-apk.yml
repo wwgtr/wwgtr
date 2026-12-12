@@ -22,6 +22,12 @@ jobs:
         shell: bash
         run: echo "version=$(tr -d '\n' < .flutter-version)" >> "$GITHUB_OUTPUT"
 
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -31,17 +37,8 @@ jobs:
       - name: Get dependencies
         run: flutter pub get --enforce-lockfile
 
-      - name: Install required Android NDK
-        shell: bash
-        run: |
-          NDK_VERSION="$(sed -n 's/.*ndkVersion = "\(.*\)"/\1/p' android/app/build.gradle.kts)"
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION"
-          ls -la "$ANDROID_HOME/ndk/$NDK_VERSION" || echo MISSING
-          cat "$ANDROID_HOME/ndk/$NDK_VERSION/source.properties" || echo NO_PROPS
-
       - name: Build debug APK
-        run: flutter build apk --debug -v
+        run: flutter build apk --debug
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
