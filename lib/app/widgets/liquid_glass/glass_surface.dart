@@ -71,9 +71,7 @@ class _GlassSurfaceState extends State<GlassSurface>
           decoration: BoxDecoration(
             color: tint,
             borderRadius: widget.borderRadius,
-            border: widget.border
-                ? Border.all(color: rim, width: 0.8)
-                : null,
+            border: widget.border ? Border.all(color: rim, width: 0.8) : null,
           ),
           child: Stack(
             fit: StackFit.passthrough,
@@ -93,8 +91,9 @@ class _GlassSurfaceState extends State<GlassSurface>
                               end: Alignment(0 + 2 * t, 1),
                               colors: [
                                 Colors.transparent,
-                                (dark ? Colors.white : Colors.white)
-                                    .withValues(alpha: dark ? 0.05 : 0.18),
+                                (dark ? Colors.white : Colors.white).withValues(
+                                  alpha: dark ? 0.05 : 0.18,
+                                ),
                                 Colors.transparent,
                               ],
                               stops: const [0.35, 0.5, 0.65],

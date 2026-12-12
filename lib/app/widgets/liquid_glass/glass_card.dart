@@ -33,8 +33,7 @@ class _GlassCardState extends State<GlassCard> {
   double _pressed = 0;
 
   BorderRadius _radiusFromShape(ShapeBorder? shape) {
-    if (shape is RoundedRectangleBorder &&
-        shape.borderRadius is BorderRadius) {
+    if (shape is RoundedRectangleBorder && shape.borderRadius is BorderRadius) {
       return shape.borderRadius as BorderRadius;
     }
     return const BorderRadius.all(Radius.circular(18));
