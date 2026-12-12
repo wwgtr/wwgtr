@@ -35,7 +35,7 @@ class _TajweedGuidePageState extends State<TajweedGuidePage> {
     final entries = _entries.where(_matches).toList(growable: false);
 
     return Scaffold(
-      appBar: GlassAppBar(title: const Text('أحكام التجويد')),
+      appBar: const GlassAppBar(title: Text('أحكام التجويد')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
         children: [

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'glass_surface.dart';
+import 'package:my_quran/app/widgets/liquid_glass/glass_surface.dart';
 
 /// Drop-in replacement for [AppBar] with a liquid-glass background instead
 /// of a flat Material surface. Mirrors the subset of [AppBar]'s API used

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'glass_surface.dart';
+import 'package:my_quran/app/widgets/liquid_glass/glass_surface.dart';
 
 /// Drop-in replacement for [Card] that renders a liquid-glass surface
 /// instead of a flat Material card. Mirrors the subset of [Card]'s API
