@@ -1,0 +1,90 @@
+name: my_quran
+description: A minimal app to read the Quran.
+
+publish_to: "none" # Remove this line if you wish to publish to pub.dev
+version: 1.31.0+57
+
+environment:
+    sdk: ">=3.12.0 <4.0.0"
+    flutter: 3.44.6
+
+dependencies:
+    archive: ^4.2.0
+    audioplayers: ^6.1.0
+    collection: ^1.19.1
+    dynamic_color: ^1.8.1
+    file_selector: ^1.1.0
+    flutter:
+        sdk: flutter
+    flutter_local_notifications: ^22.3.1
+    flutter_localizations:
+        sdk: flutter
+    flutter_timezone: ^5.1.0
+    gal: ^2.3.3
+    geolocator: ^14.0.2
+    http: ^1.6.0
+    image: ^4.10.1
+    package_info_plus: ^9.0.0
+    path_provider: ^2.1.5
+    pdf: ^3.11.3
+    scrollable_positioned_list: ^0.3.8
+    share_plus: ^12.0.1
+    shared_preferences: ^2.5.3
+    timezone: ^0.11.1
+    url_launcher: ^6.3.1
+    uuid: ^4.5.3
+    wakelock_plus: ^1.4.0
+
+dev_dependencies:
+    flutter_test:
+        sdk: flutter
+    flutter_launcher_icons: ^0.14.4
+    shared_preferences_platform_interface: ^2.4.2
+    very_good_analysis: ^10.0.0
+
+# The following section is specific to Flutter.
+flutter:
+    uses-material-design: true
+
+    assets:
+        - assets/data/
+        - assets/fonts/
+        - assets/quran.json
+        - assets/warsh.json
+        - assets/kfgqpc_hafs.json
+        - assets/search_index_hafs.json
+        - assets/search_index_warsh.json
+        - assets/tafsir/books.json
+        - assets/tafsir/mizan/
+        - assets/tafsir/amthal/
+        - assets/tafsir/majma/
+        - assets/tafsir/noor/
+        - assets/tafsir/akhar/
+        - assets/irab/
+        - assets/sarf/
+        - assets/mafatih/
+
+    fonts:
+        - family: Scheherazade
+          fonts:
+            - asset: assets/fonts/subset-ScheherazadeNew.ttf
+        - family: Rustam
+          fonts:
+            - asset: assets/fonts/rustam_quranR3HOQ.ttf
+        - family: Hafs
+          fonts:
+            - asset: assets/fonts/HafsSmart.ttf
+        - family: Warsh
+          fonts:
+            - asset: assets/fonts/uthmanic_warsh_v21.ttf
+        - family: Amiri
+          fonts:
+            - asset: assets/fonts/Amiri-Regular.ttf
+            - asset: assets/fonts/Amiri-Bold.ttf
+              weight: 700
+        - family: Almarai
+          fonts:
+            - asset: assets/fonts/Almarai-Regular.ttf
+            - asset: assets/fonts/Almarai-Bold.ttf
+              weight: 700
+            

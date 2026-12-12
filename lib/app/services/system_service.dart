@@ -1,0 +1,87 @@
+import 'package:flutter/services.dart';
+
+/// Bridges the native helpers used to keep notifications and the adhan working
+/// while the app is in the background.
+class SystemService {
+  const SystemService();
+
+  static const MethodChannel _channel = MethodChannel(
+    'com.quran.techcsl/system',
+  );
+
+  /// Whether the app is already exempt from battery optimizations.
+  Future<bool> isIgnoringBatteryOptimizations() async {
+    try {
+      return await _channel.invokeMethod<bool>(
+            'isIgnoringBatteryOptimizations',
+          ) ??
+          true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  /// Asks the system to show the battery optimization exemption dialog.
+  Future<bool> requestIgnoreBatteryOptimizations() async {
+    try {
+      return await _channel.invokeMethod<bool>(
+            'requestIgnoreBatteryOptimizations',
+          ) ??
+          false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> openAppSettings() async {
+    try {
+      await _channel.invokeMethod<bool>('openAppSettings');
+    } catch (_) {}
+  }
+
+  Future<void> openNotificationSettings() async {
+    try {
+      await _channel.invokeMethod<bool>('openNotificationSettings');
+    } catch (_) {}
+  }
+
+  Future<void> openAutoStartSettings() async {
+    try {
+      await _channel.invokeMethod<bool>('openAutoStartSettings');
+    } catch (_) {}
+  }
+
+  /// Whether the app may toggle system "Do Not Disturb".
+  Future<bool> isDndAccessGranted() async {
+    try {
+      return await _channel.invokeMethod<bool>('isDndAccessGranted') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Opens the system screen where the user grants "Do Not Disturb" access.
+  Future<void> openDndAccessSettings() async {
+    try {
+      await _channel.invokeMethod<bool>('openDndAccessSettings');
+    } catch (_) {}
+  }
+
+  /// Silences notifications and calls for the duration of the adhan.
+  Future<bool> enableAdhanDnd() async {
+    try {
+      return await _channel.invokeMethod<bool>('enableAdhanDnd') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Restores notifications and the ringer after the adhan.
+  Future<bool> disableAdhanDnd() async {
+    try {
+      return await _channel.invokeMethod<bool>('disableAdhanDnd') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+}

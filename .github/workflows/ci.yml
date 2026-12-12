@@ -1,0 +1,61 @@
+name: CI
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze-and-test:
+    name: Analyze & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read Flutter version
+        id: flutter_version
+        shell: bash
+        run: |
+          echo "version=$(tr -d '\n' < .flutter-version)" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.flutter_version.outputs.version }}
+          cache: true
+
+      - name: Get dependencies
+        shell: bash
+        run: flutter pub get --enforce-lockfile
+
+      - name: Verify formatting
+        shell: bash
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Analyze
+        shell: bash
+        run: flutter analyze --no-pub
+
+      - name: Run tests
+        shell: bash
+        run: flutter test --no-pub --coverage
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/lcov.info
+          if-no-files-found: ignore
