@@ -9,7 +9,7 @@ void main() {
     testWidgets('resolves an unambiguous quote to its real verse', (
       tester,
     ) async {
-      await tester.runAsync(() => Quran.instance.initialize());
+      await tester.runAsync(Quran.instance.initialize);
 
       // "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ" is Al-Fatiha 1:5, quoted
       // the way the bundled tafsirs write it (plain orthography, a space
