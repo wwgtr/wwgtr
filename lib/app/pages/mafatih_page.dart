@@ -757,6 +757,12 @@ class _ParsedAyahs {
 /// text, each picking the numbering up where the last one left off, rather
 /// than restarting at (1) every time.
 ///
+/// Each "(N)" marker in the source text *closes* the ayah whose words come
+/// right before it (e.g. "يَّس (1) وَالقُرآنِ الحَكِيمِ (2)" means ayah 1 is
+/// "يَّس" and ayah 2 is "وَالقُرآنِ الحَكِيمِ") -- so ayah N's text is
+/// everything between the previous marker and marker N itself, not the text
+/// that follows marker N.
+///
 /// Returns null when the numbering is not clean (e.g. it contains footnotes,
 /// or a short unrelated numbered list that happens to follow the surah and
 /// restarts at (1)), so that only well-formed, in-sequence passages become
@@ -765,17 +771,20 @@ _ParsedAyahs? _parseAyahs(String paragraph, {required int expectedStart}) {
   final matches = _ayahMarker.allMatches(paragraph).toList(growable: false);
   if (matches.length < 3) return null;
   final ayahs = <(int, String)>[];
-  for (var i = 0; i < matches.length; i++) {
-    final number = int.parse(matches[i].group(1)!);
+  var start = 0;
+  for (final match in matches) {
+    final number = int.parse(match.group(1)!);
     if (number != expectedStart + ayahs.length) return null;
-    final end = i + 1 < matches.length
-        ? matches[i + 1].start
-        : paragraph.length;
-    ayahs.add((number, paragraph.substring(matches[i].end, end).trim()));
+    ayahs.add((number, paragraph.substring(start, match.start).trim()));
+    start = match.end;
   }
   if (ayahs.length < 3) return null;
-  final leading = paragraph.substring(0, matches.first.start).trim();
-  return _ParsedAyahs(leading, ayahs);
+  final trailing = paragraph.substring(start).trim();
+  if (trailing.isNotEmpty) {
+    final last = ayahs.removeLast();
+    ayahs.add((last.$1, '${last.$2} $trailing'.trim()));
+  }
+  return _ParsedAyahs('', ayahs);
 }
 
 /// Renders a section/item body. Quranic surahs (items whose title mentions a
