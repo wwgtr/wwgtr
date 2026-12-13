@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/app/services/bookmark_service.dart';
 import 'package:my_quran/app/utils.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 class ManageCategoriesScreen extends StatefulWidget {
   const ManageCategoriesScreen({super.key});
@@ -36,7 +35,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: GlassAppBar(
+        appBar: AppBar(
           title: const Text('إدارة التصنيفات'),
           actions: !isCompactWidth(context)
               ? <Widget>[addCategoryButton(context, showLable: true)]

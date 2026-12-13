@@ -18,7 +18,6 @@ import 'package:my_quran/app/widgets/adhan_settings_panel.dart';
 import 'package:my_quran/app/widgets/background_card.dart';
 import 'package:my_quran/app/widgets/day_share_card.dart';
 import 'package:my_quran/app/widgets/hekma_share_card.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 // ─────────────────────────────────────────────────────────
 // Today
@@ -352,7 +351,7 @@ class _CityMethodCard extends StatelessWidget {
     final cityIndex = prayerCities.indexOf(city);
     final methodIndex = prayerMethods.indexOf(method);
 
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -458,7 +457,7 @@ class _AlertsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       child: Column(
         children: [
@@ -823,7 +822,7 @@ class _UpcomingSection extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         for (final event in events)
-          GlassCard(
+          Card(
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
               leading: CircleAvatar(
@@ -1086,7 +1085,7 @@ class _HijriSettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -1227,7 +1226,7 @@ class _SelectedCellDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -1455,7 +1454,7 @@ class _HekmaCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
 
-    return GlassCard(
+    return Card(
       margin: const EdgeInsets.only(bottom: 10),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
@@ -1652,7 +1651,7 @@ class _MawlidCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
 
-    return GlassCard(
+    return Card(
       margin: const EdgeInsets.only(bottom: 10),
       child: Padding(
         padding: const EdgeInsets.all(14),

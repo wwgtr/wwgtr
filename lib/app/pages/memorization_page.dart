@@ -7,7 +7,6 @@ import 'package:my_quran/app/services/recitation_player_service.dart';
 import 'package:my_quran/app/utils.dart';
 import 'package:my_quran/app/widgets/reciter_picker_sheet.dart';
 import 'package:my_quran/quran/quran.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 enum _MemMode {
   hideWords('إخفاء الكلمات'),
@@ -159,7 +158,7 @@ class _MemorizationPageState extends State<MemorizationPage> {
     final memorized = _service.isRangeCovered(_surah, _start, _end);
 
     return Scaffold(
-      appBar: GlassAppBar(
+      appBar: AppBar(
         title: const Text('وضع الحفظ'),
         actions: [
           IconButton(
@@ -172,7 +171,7 @@ class _MemorizationPageState extends State<MemorizationPage> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
-          GlassCard(
+          Card(
             child: ListTile(
               onTap: _editRange,
               leading: const Icon(Icons.tune),
@@ -194,7 +193,7 @@ class _MemorizationPageState extends State<MemorizationPage> {
             onSelectionChanged: (selection) => _setMode(selection.first),
           ),
           const SizedBox(height: 16),
-          GlassCard(
+          Card(
             child: Padding(
               padding: const EdgeInsets.all(18),
               child: Column(
@@ -346,7 +345,7 @@ class _SavedRangeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassCard(
+    return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
         onTap: onTap,

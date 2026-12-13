@@ -13,7 +13,6 @@ import 'package:my_quran/app/services/tafsir_excerpt_service.dart';
 import 'package:my_quran/app/services/tafsir_service.dart';
 import 'package:my_quran/app/utils.dart';
 import 'package:my_quran/quran/quran.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 /// A selectable tafsir / i'rab source in the verse sheet.
 class _TafsirSource {
@@ -519,7 +518,7 @@ class _IrabView extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         if (irab.text.isNotEmpty)
-          GlassCard(
+          Card(
             margin: EdgeInsets.zero,
             color: theme.colorScheme.primaryContainer,
             child: Padding(
@@ -553,7 +552,7 @@ class _IrabWordCard extends StatelessWidget {
     final role = _roleFor(word.irab);
     final color = _adapt(role.color, theme);
 
-    return GlassCard(
+    return Card(
       margin: const EdgeInsets.only(bottom: 10),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
@@ -632,7 +631,7 @@ class _SarfView extends StatelessWidget {
       shrinkWrap: true,
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
-        GlassCard(
+        Card(
           margin: EdgeInsets.zero,
           color: theme.colorScheme.surfaceContainerHighest,
           child: Padding(
@@ -670,7 +669,7 @@ class _SarfWordCard extends StatelessWidget {
     final lemma = word.lemma;
     final types = {...word.types}.where((t) => t.isNotEmpty).toList();
 
-    return GlassCard(
+    return Card(
       margin: const EdgeInsets.only(bottom: 10),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
@@ -856,7 +855,7 @@ class _LexiconWordCardState extends State<_LexiconWordCard> {
     final ayat = entry?.ayat ?? const <String>[];
     final shown = _expanded ? ayat : ayat.take(8).toList(growable: false);
 
-    return GlassCard(
+    return Card(
       margin: const EdgeInsets.only(bottom: 10),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
@@ -1014,7 +1013,7 @@ class _SourceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = _adapt(accent, theme);
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),

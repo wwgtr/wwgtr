@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:my_quran/app/services/security_service.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 /// Shown instead of the app when a critical tamper signal is detected.
 ///
@@ -62,7 +61,7 @@ class SecurityBlockPage extends StatelessWidget {
                   ),
                   if (reasons.isNotEmpty) ...[
                     const SizedBox(height: 16),
-                    GlassCard(
+                    Card(
                       margin: EdgeInsets.zero,
                       child: Padding(
                         padding: const EdgeInsets.all(12),

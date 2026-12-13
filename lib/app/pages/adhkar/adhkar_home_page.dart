@@ -12,7 +12,6 @@ import 'package:my_quran/app/pages/adhkar/adhkar_category_page.dart';
 import 'package:my_quran/app/pages/adhkar/adhkar_context.dart';
 import 'package:my_quran/app/pages/adhkar/adhkar_tasbeeh_page.dart';
 import 'package:my_quran/app/pages/adhkar/adhkar_widgets.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 /// The list of adhkar categories (used inside the Islamic hub).
 class IslamicAdhkarTab extends StatelessWidget {
@@ -222,7 +221,7 @@ class _AdhkarHomePageState extends State<AdhkarHomePage> {
     if (widget.embedded) return body;
 
     return Scaffold(
-      appBar: GlassAppBar(
+      appBar: AppBar(
         title: const Text('الأذكار'),
         actions: [
           IconButton(
@@ -428,7 +427,7 @@ class _AdhkarHomePageState extends State<AdhkarHomePage> {
           .map(
             (hit) => Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: GlassCard(
+              child: Card(
                 margin: EdgeInsets.zero,
                 clipBehavior: Clip.antiAlias,
                 child: ListTile(
@@ -687,7 +686,7 @@ class _CategoryCard extends StatelessWidget {
     final theme = Theme.of(context);
     final done = progress.doneForCategory(category);
     final complete = category.items.isNotEmpty && done == category.items.length;
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
@@ -816,7 +815,7 @@ class _ToolCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(

@@ -6,7 +6,6 @@ import 'package:my_quran/app/models/duaa.dart';
 import 'package:my_quran/app/pages/duaa_detail_page.dart';
 import 'package:my_quran/app/services/duaa_favorites_service.dart';
 import 'package:my_quran/app/utils.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 /// Browses the bundled duas and ziyarat with search, filters and favourites.
 class IslamicDuaaTab extends StatefulWidget {
@@ -285,7 +284,7 @@ class _DuaaTile extends StatelessWidget {
       DuaaCategory.ziyarat => Icons.mosque_outlined,
     };
 
-    return GlassCard(
+    return Card(
       margin: const EdgeInsets.symmetric(vertical: 4),
       child: ListTile(
         onTap: onTap,

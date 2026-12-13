@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:my_quran/app/utils.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 class AdhkarTasbeehPage extends StatefulWidget {
   const AdhkarTasbeehPage({super.key});
@@ -138,7 +137,7 @@ class _AdhkarTasbeehPageState extends State<AdhkarTasbeehPage> {
     final theme = Theme.of(context);
     final progress = _activeTarget == 0 ? 0.0 : _count / _activeTarget;
     return Scaffold(
-      appBar: GlassAppBar(
+      appBar: AppBar(
         title: const Text('المسبحة'),
         actions: [
           TextButton.icon(

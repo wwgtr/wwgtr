@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 /// A card that helps the user exempt the app from battery optimizations so
 /// notifications and the adhan keep working in the background.
@@ -28,7 +27,7 @@ class BackgroundCard extends StatelessWidget {
     final exempt = ignoringOptimizations;
     final ok = exempt ?? false;
 
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),

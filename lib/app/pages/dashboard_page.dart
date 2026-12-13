@@ -39,7 +39,6 @@ import 'package:my_quran/app/widgets/settings/settings_screen.dart';
 import 'package:my_quran/app/widgets/tech_castle_dialog.dart';
 import 'package:my_quran/app/widgets/whats_new_dialog.dart';
 import 'package:my_quran/quran/quran.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 /// Landing dashboard shown on launch: Hijri date, the daily occasion, today's
 /// prayer times and a live countdown to the next prayer.
@@ -390,7 +389,7 @@ class _DashboardPageState extends State<DashboardPage> {
         await SystemNavigator.pop();
       },
       child: Scaffold(
-        appBar: GlassAppBar(
+        appBar: AppBar(
           title: const Text('قرآني'),
           actions: [
             IconButton(
@@ -1025,7 +1024,7 @@ class _PrayerTimesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -1177,7 +1176,7 @@ class _ContinueReadingCard extends StatelessWidget {
       1.0,
     );
 
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -1292,7 +1291,7 @@ class _KhatmaCardState extends State<_KhatmaCard> {
     final status = _khatma.status(_stats);
 
     if (status == null) {
-      return GlassCard(
+      return Card(
         margin: EdgeInsets.zero,
         child: ListTile(
           onTap: widget.onStart,
@@ -1308,7 +1307,7 @@ class _KhatmaCardState extends State<_KhatmaCard> {
     }
 
     final progress = status.progress.clamp(0.0, 1.0);
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -1522,7 +1521,7 @@ class _ListenCardState extends State<_ListenCard> {
     final ayah = active ? _player.ayah : _history?.ayah;
 
     if (_loading) {
-      return const GlassCard(
+      return const Card(
         margin: EdgeInsets.zero,
         child: ListTile(
           leading: Icon(Icons.headphones_outlined),
@@ -1533,7 +1532,7 @@ class _ListenCardState extends State<_ListenCard> {
     }
 
     if (surah == null || ayah == null) {
-      return GlassCard(
+      return Card(
         margin: EdgeInsets.zero,
         child: ListTile(
           onTap: widget.onOpenFull,
@@ -1551,7 +1550,7 @@ class _ListenCardState extends State<_ListenCard> {
         ? 'سورة $surahName • الآية ${_ar(ayah)} • $reciter'
         : 'آخر استماع: سورة $surahName • الآية ${_ar(ayah)}';
 
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: Padding(
@@ -1656,7 +1655,7 @@ class _OccasionCard extends StatelessWidget {
         ? 'هو اليوم'
         : 'بعد ${_ar(occasion.daysRemaining)} يومًا';
 
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -1928,7 +1927,7 @@ class _GlobalEventsCard extends StatelessWidget {
     final cs = theme.colorScheme;
     final shown = events.take(5).toList(growable: false);
 
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: ExpansionTile(
@@ -2046,7 +2045,7 @@ class _QuickActionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -2119,7 +2118,7 @@ class _JourneyBannerState extends State<_JourneyBanner> {
     final cs = theme.colorScheme;
     final stats = _stats.stats;
 
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(

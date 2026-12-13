@@ -42,7 +42,6 @@ import 'package:my_quran/app/widgets/verse_tafsir_sheet.dart';
 import 'package:my_quran/app/widgets/search_sheet.dart';
 import 'package:my_quran/app/widgets/pinned_header.dart';
 import 'package:my_quran/quran/quran.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 enum _ReaderMenuAction {
   notes,
@@ -854,7 +853,7 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
       // --- 1. The Glass App Bar ---
       appBar: _isLandscape
           ? null
-          : GlassAppBar(
+          : AppBar(
               systemOverlayStyle: isDarkMode
                   ? SystemUiOverlayStyle.light
                   : SystemUiOverlayStyle.dark,
@@ -902,13 +901,6 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
                     },
                   ),
                 ],
-              ),
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              flexibleSpace: const GlassSurface(
-                borderRadius: BorderRadius.zero,
-                border: false,
-                blur: 22,
               ),
               actions: [
                 ListenableBuilder(

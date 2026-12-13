@@ -5,7 +5,6 @@ import 'package:my_quran/app/services/notes_service.dart';
 import 'package:my_quran/app/utils.dart';
 import 'package:my_quran/app/widgets/edit_note_dialog.dart';
 import 'package:my_quran/quran/quran.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 enum NotesSort { updatedDesc, updatedAsc, createdDesc, createdAsc }
 
@@ -141,7 +140,7 @@ class _NotesScreenState extends State<NotesScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: GlassAppBar(
+        appBar: AppBar(
           title: const Text('الملاحظات'),
           actions: [
             PopupMenuButton<NotesSort>(
@@ -211,7 +210,7 @@ class _NotesScreenState extends State<NotesScreen> {
                               final surahName = Quran.instance
                                   .getSurahNameArabic(n.surah);
 
-                              return GlassCard(
+                              return Card(
                                 elevation: 0,
                                 child: ListTile(
                                   title: Text(

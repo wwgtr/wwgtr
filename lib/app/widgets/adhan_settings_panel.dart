@@ -11,7 +11,6 @@ import 'package:my_quran/app/services/notification_service.dart';
 import 'package:my_quran/app/services/prayer_times_service.dart';
 import 'package:my_quran/app/services/system_service.dart';
 import 'package:my_quran/app/widgets/adhan_card.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 /// Self-contained adhan settings backed by [AdhanService]. Shared by the
 /// Islamic hub and the app settings screen.
@@ -235,7 +234,7 @@ class _AdhanSettingsPanelState extends State<AdhanSettingsPanel> {
 
   Widget _silenceTile(BuildContext context) {
     final theme = Theme.of(context);
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       child: Column(
         children: [

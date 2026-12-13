@@ -4,7 +4,6 @@ import 'package:my_quran/app/services/recitation_player_service.dart';
 import 'package:my_quran/app/services/recitation_service.dart';
 import 'package:my_quran/app/utils.dart';
 import 'package:my_quran/quran/quran.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 /// Listening section: choose a reciter, stream a whole surah and download
 /// surahs on demand for offline listening.
@@ -124,7 +123,7 @@ class _IslamicListenTabState extends State<IslamicListenTab> {
   }
 
   Widget _buildReciterCard(ThemeData theme, Reciter reciter) {
-    return GlassCard(
+    return Card(
       margin: const EdgeInsets.fromLTRB(12, 12, 12, 6),
       child: ListTile(
         leading: CircleAvatar(
@@ -153,7 +152,7 @@ class _IslamicListenTabState extends State<IslamicListenTab> {
 
   Widget _buildPlayerCard(ThemeData theme) {
     final surah = _player.surah;
-    return GlassCard(
+    return Card(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       color: theme.colorScheme.primaryContainer,
       child: Padding(

@@ -12,7 +12,6 @@ import 'package:my_quran/quran/quran.dart';
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/app/services/bookmark_service.dart';
 import 'package:my_quran/app/utils.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 class BookmarksScreen extends StatefulWidget {
   const BookmarksScreen({
@@ -107,7 +106,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
       child: Builder(
         builder: (context) {
           return Scaffold(
-            appBar: GlassAppBar(
+            appBar: AppBar(
               title: const Text('العلامات المرجعية'),
               actions: [
                 IconButton(
@@ -292,7 +291,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
         ),
         child: Icon(Icons.delete_outline, color: colorScheme.onErrorContainer),
       ),
-      child: GlassCard(
+      child: Card(
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),

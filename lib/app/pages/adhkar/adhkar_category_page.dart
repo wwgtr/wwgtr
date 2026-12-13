@@ -9,7 +9,6 @@ import 'package:my_quran/app/services/adhkar_progress_service.dart';
 import 'package:my_quran/app/utils.dart';
 import 'package:my_quran/app/pages/adhkar/adhkar_focus_page.dart';
 import 'package:my_quran/app/pages/adhkar/adhkar_widgets.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 class AdhkarCategoryPage extends StatefulWidget {
   const AdhkarCategoryPage({
@@ -210,7 +209,7 @@ class _AdhkarCategoryPageState extends State<AdhkarCategoryPage> {
         final highlightedId = next == null ? null : _category.items[next].id;
 
         return Scaffold(
-          appBar: GlassAppBar(
+          appBar: AppBar(
             title: Text(_category.title),
             actions: [
               IconButton(

@@ -8,7 +8,6 @@ import 'package:my_quran/app/models/duaa.dart' show normalizeArabic;
 import 'package:my_quran/app/models/mafatih.dart';
 import 'package:my_quran/app/services/mafatih_service.dart';
 import 'package:my_quran/app/utils.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 /// Browses the bundled full text of Mafatih al-Jinan (offline, copyable).
 class MafatihBrowser extends StatefulWidget {
@@ -250,7 +249,7 @@ class _PartTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return GlassCard(
+    return Card(
       margin: const EdgeInsets.symmetric(vertical: 4),
       clipBehavior: Clip.antiAlias,
       child: ExpansionTile(
@@ -320,7 +319,7 @@ class _ResultTile extends StatelessWidget {
         ? result.section.items.first.text
         : '';
 
-    return GlassCard(
+    return Card(
       margin: const EdgeInsets.symmetric(vertical: 4),
       child: ListTile(
         onTap: onTap,
@@ -437,7 +436,7 @@ class _MafatihSectionPageState extends State<MafatihSectionPage> {
     final section = _section;
 
     return Scaffold(
-      appBar: GlassAppBar(
+      appBar: AppBar(
         title: Text(section.title, overflow: TextOverflow.ellipsis),
         actions: [
           IconButton(
@@ -671,7 +670,7 @@ class _AyahCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
-    return GlassCard(
+    return Card(
       margin: const EdgeInsets.only(bottom: 10),
       elevation: 0,
       color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),

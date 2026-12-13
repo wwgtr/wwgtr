@@ -20,7 +20,6 @@ import 'package:my_quran/app/services/mawlid_service.dart';
 import 'package:my_quran/app/services/notification_service.dart';
 import 'package:my_quran/app/services/prayer_times_service.dart';
 import 'package:my_quran/app/services/system_service.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 /// A hub that gathers the Jaafari hijri calendar, prayer times and the
 /// wisdoms of Imam Ali (peace be upon him) in one elegant place.
@@ -462,7 +461,7 @@ class _IslamicHubPageState extends State<IslamicHubPage>
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: GlassAppBar(
+      appBar: AppBar(
         title: const Text('المناسبات والأوقات'),
         actions: [
           IconButton(

@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:my_quran/app/models/share_card.dart';
 import 'package:my_quran/app/services/user_font_service.dart';
 import 'package:my_quran/app/utils.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 /// Where the chosen font will be used.
 enum FontPickerMode {
@@ -251,7 +250,7 @@ class _FontsPageState extends State<FontsPage> {
     final items = _buildItems();
 
     return Scaffold(
-      appBar: GlassAppBar(
+      appBar: AppBar(
         title: const Text('الخطوط'),
         actions: [
           IconButton(

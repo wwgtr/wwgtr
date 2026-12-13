@@ -546,14 +546,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.2"
-  liquid_glass_renderer:
-    dependency: "direct main"
-    description:
-      name: liquid_glass_renderer
-      sha256: a7597021a821bef6d7d883e132ed01fa09c6b1770239220058e94d6020954c3a
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.0.0-dev.3"
   logging:
     dependency: transitive
     description:

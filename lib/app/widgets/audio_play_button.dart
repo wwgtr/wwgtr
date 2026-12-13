@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 /// An inline audio player used to stream the ziyarat recitations.
 class AudioPlayButton extends StatefulWidget {
@@ -106,7 +105,7 @@ class _AudioPlayButtonState extends State<AudioPlayButton> {
         ? 0.0
         : _position.inMilliseconds.clamp(0, total).toDouble();
 
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

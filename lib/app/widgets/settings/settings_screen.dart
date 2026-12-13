@@ -23,7 +23,6 @@ import 'package:my_quran/app/utils.dart';
 import 'package:my_quran/app/widgets/adhan_settings_panel.dart';
 import 'package:my_quran/app/widgets/whats_new_dialog.dart';
 import 'package:my_quran/quran/quran.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 part 'general_settings.dart';
 part 'appearance_settings.dart';
 part 'adhan_settings.dart';
@@ -325,7 +324,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         for (final section in results)
-          GlassCard(
+          Card(
             margin: const EdgeInsets.symmetric(vertical: 4),
             child: ListTile(
               leading: Icon(kSettingSections[section]!.icon),
@@ -380,7 +379,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     if (!widget.embedded) {
       return Scaffold(
-        appBar: GlassAppBar(
+        appBar: AppBar(
           title: const Text('الإعدادات'),
           actions: [searchIconAction()],
         ),

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 
 import 'package:my_quran/app/models/adhan.dart';
 import 'package:my_quran/app/services/prayer_times_service.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 /// A settings card for the adhan: enable, choose the reciter, pick the prayers
 /// and opt into the adhan notification sound.
@@ -65,7 +64,7 @@ class AdhanCard extends StatelessWidget {
         ? null
         : reciters.where((r) => r.id == nowPlayingId).firstOrNull;
 
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       child: Column(
         children: [

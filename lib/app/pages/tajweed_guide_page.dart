@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:my_quran/app/models.dart';
 import 'package:my_quran/app/settings_controller.dart';
 import 'package:my_quran/app/tajweed.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 /// A short, practical guide to the tajweed rules used while reading the
 /// Quran. The colouring in the reader is a reading aid; this page explains the
@@ -35,7 +34,7 @@ class _TajweedGuidePageState extends State<TajweedGuidePage> {
     final entries = _entries.where(_matches).toList(growable: false);
 
     return Scaffold(
-      appBar: const GlassAppBar(title: Text('أحكام التجويد')),
+      appBar: const AppBar(title: Text('أحكام التجويد')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
         children: [
@@ -79,7 +78,7 @@ class _TajweedGuidePageState extends State<TajweedGuidePage> {
           ),
           const SizedBox(height: 12),
           if (controller != null)
-            GlassCard(
+            Card(
               margin: EdgeInsets.zero,
               child: ListenableBuilder(
                 listenable: controller,
@@ -381,7 +380,7 @@ class _RuleCard extends StatelessWidget {
     final cs = theme.colorScheme;
     final colour = entry.rule?.colorFor(theme.brightness) ?? cs.primary;
 
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: ExpansionTile(

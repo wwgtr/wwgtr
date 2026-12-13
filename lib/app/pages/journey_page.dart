@@ -12,7 +12,6 @@ import 'package:my_quran/app/services/reading_stats_service.dart';
 import 'package:my_quran/app/utils.dart';
 import 'package:my_quran/app/widgets/journey_share_card.dart';
 import 'package:my_quran/quran/quran.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 /// "رحلتي": a comprehensive, animated view of the reader's progress, habits
 /// and achievements, built entirely from local data.
@@ -57,7 +56,7 @@ class _JourneyPageState extends State<JourneyPage> {
     final status = _khatma.status(_stats);
 
     return Scaffold(
-      appBar: GlassAppBar(
+      appBar: AppBar(
         title: const Text('رحلتي'),
         actions: [
           IconButton(
@@ -415,7 +414,7 @@ class _BentoTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -503,7 +502,7 @@ class _TrendCardState extends State<_TrendCard> {
     final total = values.fold<int>(0, (a, b) => a + b);
     final average = _range == 0 ? 0 : (total / _range).round();
 
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -660,7 +659,7 @@ class _HeatmapCardState extends State<_HeatmapCard> {
       cs.primary,
     ];
 
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -824,7 +823,7 @@ class _CoverageCard extends StatelessWidget {
     ].length;
     const totalSurahs = Quran.totalSurahCount;
 
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -941,7 +940,7 @@ class _KhatmaCard extends StatelessWidget {
     final cs = theme.colorScheme;
     final current = status;
     if (current == null) {
-      return GlassCard(
+      return Card(
         margin: EdgeInsets.zero,
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -965,7 +964,7 @@ class _KhatmaCard extends StatelessWidget {
     }
 
     final progress = current.progress.clamp(0.0, 1.0);
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -1095,7 +1094,7 @@ class _MemorizationCard extends StatelessWidget {
     final ranges = service.ranges;
     final progress = (verses / Quran.totalVerseCount).clamp(0.0, 1.0);
 
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -1236,7 +1235,7 @@ class _AchievementsCard extends StatelessWidget {
       ),
     ];
 
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -1356,7 +1355,7 @@ class _InsightsCard extends StatelessWidget {
       if (stats.bestDayPages > 0) 'أفضل يوم لك سجّل $best صفحة.',
     ];
 
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),

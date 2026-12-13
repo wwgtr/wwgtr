@@ -10,7 +10,6 @@ import 'package:my_quran/app/services/hijri_calendar_service.dart';
 import 'package:my_quran/app/services/prayer_times_service.dart';
 import 'package:my_quran/app/services/system_service.dart';
 import 'package:my_quran/app/utils.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 /// A focused screen for the muezzin at the mosque or husseiniya: it shows the
 /// day's prayer times and a live countdown, and lets him raise the adhan in one
@@ -129,7 +128,7 @@ class _MuezzinModePageState extends State<MuezzinModePage> {
     final selectedPlaying = _selected != null && _playingId == _selected!.id;
 
     return Scaffold(
-      appBar: const GlassAppBar(title: Text('وضع المؤذن')),
+      appBar: const AppBar(title: Text('وضع المؤذن')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -210,7 +209,7 @@ class _NowPlayingBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       color: cs.tertiaryContainer,
       child: Padding(
@@ -275,7 +274,7 @@ class _ControlsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       child: Column(
         children: [
@@ -341,7 +340,7 @@ class _ClockCard extends StatelessWidget {
         : '${_ar(today!.day)} ${today!.monthName} ${_ar(today!.year)} هـ';
     final gregorian = '${_ar(now.day)}/${_ar(now.month)}/${_ar(now.year)} م';
 
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(18),
@@ -421,7 +420,7 @@ class _NextPrayerCard extends StatelessWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       color: cs.primaryContainer,
       child: Padding(
@@ -470,7 +469,7 @@ class _PrayerTimesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
@@ -547,7 +546,7 @@ class _FavoritesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

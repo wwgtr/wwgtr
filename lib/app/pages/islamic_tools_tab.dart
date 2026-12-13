@@ -5,7 +5,6 @@ import 'package:my_quran/app/pages/memorization_page.dart';
 import 'package:my_quran/app/services/khatma_service.dart';
 import 'package:my_quran/app/services/reading_stats_service.dart';
 import 'package:my_quran/app/utils.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 /// Reading statistics, khatma planning and memorization tools.
 class IslamicToolsTab extends StatefulWidget {
@@ -110,7 +109,7 @@ class _JourneyEntryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    return GlassCard(
+    return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -172,7 +171,7 @@ class _StatsCard extends StatelessWidget {
     final theme = Theme.of(context);
     final maxLast7 = stats.last7Days.fold(0, (a, b) => a > b ? a : b);
 
-    return GlassCard(
+    return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -309,7 +308,7 @@ class _StartKhatmaCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final pagesPerDay = (604 / selectedDays).ceil();
-    return GlassCard(
+    return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -384,7 +383,7 @@ class _KhatmaStatusCard extends StatelessWidget {
     final theme = Theme.of(context);
     final percent = (status.progress * 100).round();
 
-    return GlassCard(
+    return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -479,7 +478,7 @@ class _MemorizationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return GlassCard(
+    return Card(
       child: ListTile(
         onTap: onOpen,
         leading: Icon(Icons.school_outlined, color: theme.colorScheme.primary),

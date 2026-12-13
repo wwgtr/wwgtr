@@ -8,7 +8,6 @@ import 'package:my_quran/app/services/adhkar_favorites_service.dart';
 import 'package:my_quran/app/services/adhkar_progress_service.dart';
 import 'package:my_quran/app/utils.dart';
 import 'package:my_quran/app/pages/adhkar/adhkar_widgets.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 class AdhkarFocusPage extends StatefulWidget {
   const AdhkarFocusPage({
@@ -108,7 +107,7 @@ class _AdhkarFocusPageState extends State<AdhkarFocusPage> {
     final theme = Theme.of(context);
     if (_items.isEmpty) {
       return Scaffold(
-        appBar: GlassAppBar(title: Text(widget.category.title)),
+        appBar: AppBar(title: Text(widget.category.title)),
         body: const Center(child: Text('لا توجد أذكار في هذه المجموعة.')),
       );
     }
@@ -119,7 +118,7 @@ class _AdhkarFocusPageState extends State<AdhkarFocusPage> {
         final count = _progress.countFor(item);
         final done = count >= item.effectiveRepeat;
         return Scaffold(
-          appBar: GlassAppBar(
+          appBar: AppBar(
             title: Text(
               '${getArabicNumber(_index + 1)} / ${getArabicNumber(_items.length)}',
               style: theme.textTheme.titleSmall,

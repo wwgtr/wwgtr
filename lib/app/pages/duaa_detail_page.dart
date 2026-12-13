@@ -7,7 +7,6 @@ import 'package:my_quran/app/models/duaa.dart';
 import 'package:my_quran/app/services/duaa_favorites_service.dart';
 import 'package:my_quran/app/utils.dart';
 import 'package:my_quran/app/widgets/audio_play_button.dart';
-import 'package:my_quran/app/widgets/liquid_glass/liquid_glass.dart';
 
 /// Displays the full text of a dua or ziyarah with reading tools.
 class DuaaDetailPage extends StatefulWidget {
@@ -67,7 +66,7 @@ class _DuaaDetailPageState extends State<DuaaDetailPage> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: GlassAppBar(
+      appBar: AppBar(
         title: Text(_entry.title, overflow: TextOverflow.ellipsis),
         actions: [
           IconButton(
@@ -124,7 +123,7 @@ class _DuaaDetailPageState extends State<DuaaDetailPage> {
           ),
           if (_entry.hasBenefits) ...[
             const SizedBox(height: 12),
-            GlassCard(
+            Card(
               color: theme.colorScheme.secondaryContainer,
               margin: EdgeInsets.zero,
               child: Padding(
