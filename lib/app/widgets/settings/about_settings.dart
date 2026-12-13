@@ -1,5 +1,26 @@
 part of 'settings_screen.dart';
 
+Future<void> _openTelegramChannel(BuildContext context) async {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  for (final link in [
+    TelegramChannelLink.appUri,
+    TelegramChannelLink.webUrl,
+  ]) {
+    try {
+      final opened = await launchUrl(
+        Uri.parse(link),
+        mode: LaunchMode.externalApplication,
+      );
+      if (opened) return;
+    } catch (_) {
+      // Try the next link.
+    }
+  }
+  messenger?.showSnackBar(
+    const SnackBar(content: Text('تعذّر فتح رابط قناة التحديثات')),
+  );
+}
+
 class AboutSettings extends StatefulWidget {
   const AboutSettings({super.key});
 
@@ -47,6 +68,12 @@ class _AboutSettingsState extends State<AboutSettings> {
                 context: context,
                 builder: (_) => const WhatsNewDialog(),
               ),
+            ),
+            _ActionRow(
+              icon: Icons.send_rounded,
+              title: 'قناة التحديثات على تليجرام',
+              subtitle: '@${TelegramChannelLink.username}',
+              onTap: () => _openTelegramChannel(context),
             ),
           ],
         ),

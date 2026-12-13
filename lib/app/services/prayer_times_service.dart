@@ -562,16 +562,15 @@ class PrayerTimesService {
     int minute,
     double cityTimezoneOffsetHours,
   ) {
-    final utcInstant = DateTime.utc(
+    final civilUtc = DateTime.utc(
       date.year,
       date.month,
       date.day,
       hour,
       minute,
-    ).subtract(
-      Duration(minutes: (cityTimezoneOffsetHours * 60).round()),
     );
-    return utcInstant.toLocal();
+    final offset = Duration(minutes: (cityTimezoneOffsetHours * 60).round());
+    return civilUtc.subtract(offset).toLocal();
   }
 
   static const PrayerMethod _defaultMethod = PrayerMethod(

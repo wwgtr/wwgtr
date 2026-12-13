@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:my_quran/app/font_size_controller.dart';
 import 'package:my_quran/app/models.dart';
@@ -16,6 +17,7 @@ import 'package:my_quran/app/services/offline_tafsir_service.dart';
 import 'package:my_quran/app/services/reading_stats_service.dart';
 import 'package:my_quran/app/services/search_service.dart';
 import 'package:my_quran/app/services/settings_service.dart';
+import 'package:my_quran/app/services/telegram_channel_link.dart';
 import 'package:my_quran/app/services/user_font_service.dart';
 import 'package:my_quran/app/settings_controller.dart';
 import 'package:my_quran/app/tajweed.dart';
@@ -165,6 +167,11 @@ kSettingSearchIndex = [
     keywords: 'png jpeg webp pdf ابعاد دقة بكسل',
   ),
   (section: SettingSection.about, label: 'ما الجديد', keywords: 'تحديثات'),
+  (
+    section: SettingSection.about,
+    label: 'قناة التحديثات على تليجرام',
+    keywords: 'تليجرام telegram قناة techcsl اشتراك',
+  ),
   (
     section: SettingSection.about,
     label: 'المصادر والتراخيص',
