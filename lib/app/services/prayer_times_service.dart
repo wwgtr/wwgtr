@@ -107,7 +107,7 @@ const List<PrayerMethod> prayerMethods = [
   PrayerMethod(
     name: 'Jafari',
     label: 'الجعفري (معهد لوفا، قم)',
-    fajrAngle: 18,
+    fajrAngle: 16,
     isha: 14,
     maghrib: 4,
     midnight: 'Jafari',
@@ -463,7 +463,7 @@ class PrayerTimesService {
       methodLabel: method.label,
       times: {
         for (final entry in times.entries)
-          entry.key: _toDateTime(date, entry.value),
+          entry.key: _toDateTime(date, entry.value, timezone),
       },
       source: 'local',
     );
@@ -504,7 +504,7 @@ class PrayerTimesService {
       for (final entry in mapping.entries) {
         final raw = data[entry.value];
         if (raw is! String || raw.trim().isEmpty) return null;
-        final parsed = _parseApiTime(raw, date);
+        final parsed = _parseApiTime(raw, date, city.timezone);
         if (parsed == null) return null;
         times[entry.key] = parsed;
       }
@@ -521,7 +521,11 @@ class PrayerTimesService {
     }
   }
 
-  DateTime? _parseApiTime(String value, DateTime date) {
+  DateTime? _parseApiTime(
+    String value,
+    DateTime date,
+    double cityTimezoneOffsetHours,
+  ) {
     final match = RegExp(
       r'(\d{1,2}):(\d{2})\s*(am|pm)?',
       caseSensitive: false,
@@ -532,15 +536,48 @@ class PrayerTimesService {
     final meridiem = match.group(3)?.toLowerCase();
     if (meridiem == 'pm' && hour < 12) hour += 12;
     if (meridiem == 'am' && hour == 12) hour = 0;
-    return DateTime(date.year, date.month, date.day, hour, minute);
+    return _cityWallClockToLocal(date, hour, minute, cityTimezoneOffsetHours);
   }
 
   // ── Math helpers (port of the PrayTimes-style engine) ──
 
+  /// Converts an hour/minute pair that is already expressed in [city]'s own
+  /// fixed civil UTC offset into a correct absolute [DateTime].
+  ///
+  /// The calculation engine (and the remote API) both return wall-clock
+  /// values for the *selected city*, via its own `timezone` field — not for
+  /// wherever the device itself happens to be set. Building that straight
+  /// into `DateTime(date.year, ..., hour, minute)` silently mislabels it as
+  /// the device's own local time: the fields print correctly, but anything
+  /// that compares the result against `DateTime.now()` (countdown to the
+  /// next prayer, scheduling the adhan) is off by exactly the gap between
+  /// the device's timezone and the chosen city's — invisible for a device
+  /// already set to the same offset as its chosen city (e.g. an Iraqi phone
+  /// with an Iraqi city), wrong for any other combination (a different
+  /// region, or travel). Going through a true UTC instant and converting
+  /// back to the device's local zone keeps the result correct either way.
+  static DateTime _cityWallClockToLocal(
+    DateTime date,
+    int hour,
+    int minute,
+    double cityTimezoneOffsetHours,
+  ) {
+    final utcInstant = DateTime.utc(
+      date.year,
+      date.month,
+      date.day,
+      hour,
+      minute,
+    ).subtract(
+      Duration(minutes: (cityTimezoneOffsetHours * 60).round()),
+    );
+    return utcInstant.toLocal();
+  }
+
   static const PrayerMethod _defaultMethod = PrayerMethod(
     name: 'Jafari',
     label: 'الجعفري (معهد لوفا، قم)',
-    fajrAngle: 18,
+    fajrAngle: 16,
     isha: 14,
     maghrib: 4,
     midnight: 'Jafari',
@@ -597,11 +634,15 @@ class PrayerTimesService {
   static bool _isMinutes(Object value) =>
       value is String && value.contains('min');
 
-  static DateTime _toDateTime(DateTime date, double hours) {
+  static DateTime _toDateTime(
+    DateTime date,
+    double hours,
+    double cityTimezoneOffsetHours,
+  ) {
     final adjusted = _fixHour(hours + 0.5 / 60);
     final hour = adjusted.floor();
     final minute = ((adjusted - hour) * 60).floor();
-    return DateTime(date.year, date.month, date.day, hour, minute);
+    return _cityWallClockToLocal(date, hour, minute, cityTimezoneOffsetHours);
   }
 }
 
