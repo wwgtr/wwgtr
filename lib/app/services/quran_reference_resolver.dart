@@ -52,9 +52,7 @@ class QuranReferenceResolver {
     return found;
   }
 
-  static final RegExp _tashkeel = RegExp(
-    '[ؐ-ًؚ-ٰٟۖ-ۭࣔ-ࣿ]',
-  );
+  static final RegExp _tashkeel = RegExp('[ؐ-ًؚ-ٰٟۖ-ۭࣔ-ࣿ]');
   static final RegExp _hamza = RegExp('[ءأؤإئٱ]');
   static final RegExp _whitespace = RegExp(r'\s+');
 
