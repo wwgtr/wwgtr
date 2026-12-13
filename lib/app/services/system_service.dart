@@ -84,4 +84,30 @@ class SystemService {
       return false;
     }
   }
+
+  /// Whether the app identified by [package] is installed on the device.
+  Future<bool> isAppInstalled(String package) async {
+    try {
+      return await _channel.invokeMethod<bool>('isAppInstalled', {
+            'package': package,
+          }) ??
+          false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Shares [text] straight into [package]'s own share target, skipping the
+  /// system chooser. Returns false when that app isn't installed.
+  Future<bool> shareTextToApp(String text, String package) async {
+    try {
+      return await _channel.invokeMethod<bool>('shareTextToApp', {
+            'text': text,
+            'package': package,
+          }) ??
+          false;
+    } catch (_) {
+      return false;
+    }
+  }
 }

@@ -2,8 +2,8 @@ import 'dart:async' show Timer;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:my_quran/app/widgets/bookmark_category_picker.dart';
+import 'package:my_quran/app/widgets/direct_share_sheet.dart';
 
 import 'package:my_quran/app/widgets/edit_note_dialog.dart';
 import 'package:my_quran/app/widgets/overlay.dart';
@@ -605,9 +605,8 @@ class _VerseMenuDialogState extends State<VerseMenuDialog> {
         'سورة $surahName - الآية ${getArabicNumber(widget.verse.number)}\n'
         '"$verseInPlainText"';
 
-    await SharePlus.instance.share(
-      ShareParams(text: text, subject: 'سورة $surahName'),
-    );
+    if (!mounted) return;
+    await showDirectShareSheet(context, text: text, subject: 'سورة $surahName');
   }
 
   Future<void> _shareImage() {

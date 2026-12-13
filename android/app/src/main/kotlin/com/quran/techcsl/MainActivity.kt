@@ -3,6 +3,7 @@ package com.quran.techcsl
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
@@ -42,6 +43,17 @@ class MainActivity : FlutterActivity() {
                     NextPrayerWidgetProvider.refreshAll(applicationContext)
                     result.success(true)
                 }
+                "isAppInstalled" -> {
+                    val pkg = call.argument<String>("package")
+                    result.success(pkg != null && isAppInstalled(pkg))
+                }
+                "shareTextToApp" -> {
+                    val text = call.argument<String>("text")
+                    val pkg = call.argument<String>("package")
+                    result.success(
+                        text != null && pkg != null && shareTextToApp(text, pkg),
+                    )
+                }
                 else -> result.notImplemented()
             }
         }
@@ -56,6 +68,36 @@ class MainActivity : FlutterActivity() {
             val report = SecurityGuard.report(applicationContext)
             runOnUiThread { result.success(report) }
         }.start()
+    }
+
+    /** Whether [packageName] is installed, so the UI can hide dead shortcuts. */
+    private fun isAppInstalled(packageName: String): Boolean {
+        return try {
+            packageManager.getPackageInfo(packageName, 0)
+            true
+        } catch (error: PackageManager.NameNotFoundException) {
+            false
+        }
+    }
+
+    /**
+     * Shares [text] straight into [packageName]'s own share target, skipping
+     * the system chooser. Returns false when that app isn't installed or
+     * doesn't accept plain-text shares.
+     */
+    private fun shareTextToApp(text: String, packageName: String): Boolean {
+        val intent =
+            Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, text)
+                setPackage(packageName)
+            }
+        return try {
+            startActivity(intent)
+            true
+        } catch (error: android.content.ActivityNotFoundException) {
+            false
+        }
     }
 
     private fun isIgnoringBatteryOptimizations(): Boolean {
