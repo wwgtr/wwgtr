@@ -20,6 +20,7 @@ import 'package:my_quran/app/services/dashboard_preferences_service.dart';
 import 'package:my_quran/app/services/global_events_service.dart';
 import 'package:my_quran/app/services/hijri_calendar_service.dart';
 import 'package:my_quran/app/services/hijri_occasion_service.dart';
+import 'package:my_quran/app/services/home_widget_sync_service.dart';
 import 'package:my_quran/app/services/khatma_service.dart';
 import 'package:my_quran/app/services/location_service.dart';
 import 'package:my_quran/app/services/notification_service.dart';
@@ -65,11 +66,13 @@ class _DashboardPageState extends State<DashboardPage> {
   final DashboardPreferencesService _dashboardPrefs =
       DashboardPreferencesService.instance;
   final LocationService _locationService = const LocationService();
+  final HomeWidgetSyncService _widgetSync = HomeWidgetSyncService();
 
   static const String _locationPromptedKey = 'location_prompted_v1';
 
   Timer? _clock;
   DateTime _now = DateTime.now();
+  String? _lastSyncedWidgetKey;
 
   ResolvedHijri? _today;
   PrayerTimesResult? _times;
@@ -99,6 +102,7 @@ class _DashboardPageState extends State<DashboardPage> {
           now.day != _now.day;
       setState(() => _now = now);
       if (dayChanged) unawaited(_reload());
+      _syncWidgetIfNeeded(now);
     });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await WhatsNewDialog.showIfNeeded(context);
@@ -228,6 +232,24 @@ class _DashboardPageState extends State<DashboardPage> {
       _city = city;
       _times = _prayerService.calculate(date: _now, city: city, method: method);
     });
+    _syncWidgetIfNeeded(_now);
+  }
+
+  /// Pushes the next prayer's name and time to the home-screen widget, but
+  /// only when it actually changed -- the 1-second clock tick would
+  /// otherwise write to disk every second for no reason.
+  void _syncWidgetIfNeeded(DateTime now) {
+    final next = _times?.nextPrayer(now);
+    if (next == null) return;
+    final syncKey = '${next.key}@${next.value.millisecondsSinceEpoch}';
+    if (syncKey == _lastSyncedWidgetKey) return;
+    _lastSyncedWidgetKey = syncKey;
+    unawaited(
+      _widgetSync.update(
+        label: prayerLabels[next.key] ?? next.key,
+        time: _formatTime(next.value),
+      ),
+    );
   }
 
   Future<void> _openQuran([ReadingPosition? position]) async {

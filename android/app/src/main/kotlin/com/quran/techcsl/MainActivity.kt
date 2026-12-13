@@ -38,6 +38,10 @@ class MainActivity : FlutterActivity() {
                 "enableAdhanDnd" -> result.success(enableAdhanDnd())
                 "disableAdhanDnd" -> result.success(disableAdhanDnd())
                 "securityReport" -> runSecurityReport(result)
+                "refreshNextPrayerWidget" -> {
+                    NextPrayerWidgetProvider.refreshAll(applicationContext)
+                    result.success(true)
+                }
                 else -> result.notImplemented()
             }
         }
