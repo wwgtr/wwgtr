@@ -751,16 +751,23 @@ class _ParsedAyahs {
   final List<(int, String)> ayahs;
 }
 
-/// Splits a paragraph that is a Quranic surah body into its numbered ayahs.
-/// Returns null when the numbering is not clean (e.g. it contains footnotes),
-/// so that only well-formed surah passages become ayah cards.
-_ParsedAyahs? _parseAyahs(String paragraph) {
+/// Splits a paragraph that is a (continuation of a) Quranic surah body into
+/// its numbered ayahs, expecting the first one to be [expectedStart] --
+/// a long surah is typically split across several paragraphs in the source
+/// text, each picking the numbering up where the last one left off, rather
+/// than restarting at (1) every time.
+///
+/// Returns null when the numbering is not clean (e.g. it contains footnotes,
+/// or a short unrelated numbered list that happens to follow the surah and
+/// restarts at (1)), so that only well-formed, in-sequence passages become
+/// ayah cards.
+_ParsedAyahs? _parseAyahs(String paragraph, {required int expectedStart}) {
   final matches = _ayahMarker.allMatches(paragraph).toList(growable: false);
   if (matches.length < 3) return null;
   final ayahs = <(int, String)>[];
   for (var i = 0; i < matches.length; i++) {
     final number = int.parse(matches[i].group(1)!);
-    if (number != ayahs.length + 1) return null;
+    if (number != expectedStart + ayahs.length) return null;
     final end = i + 1 < matches.length
         ? matches[i + 1].start
         : paragraph.length;
@@ -796,6 +803,10 @@ class _BodyView extends StatelessWidget {
         .where((p) => p.isNotEmpty);
 
     final children = <Widget>[];
+    // Tracks where the next paragraph's ayah numbering should pick up, since
+    // a long surah's body is split across several paragraphs that continue
+    // the sequence rather than each restarting at (1).
+    var nextAyah = 1;
     for (final paragraph in paragraphs) {
       if (_isBasmala(paragraph)) {
         children.add(
@@ -816,7 +827,7 @@ class _BodyView extends StatelessWidget {
         );
         continue;
       }
-      final parsed = _parseAyahs(paragraph);
+      final parsed = _parseAyahs(paragraph, expectedStart: nextAyah);
       if (parsed == null) {
         children.add(_TextBlock(text: paragraph, fontSize: fontSize));
         continue;
@@ -829,6 +840,7 @@ class _BodyView extends StatelessWidget {
           _AyahCard(number: ayah.$1, text: ayah.$2, fontSize: fontSize),
         );
       }
+      nextAyah = parsed.ayahs.last.$1 + 1;
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
