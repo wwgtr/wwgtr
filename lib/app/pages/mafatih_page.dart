@@ -556,9 +556,7 @@ class _MafatihSectionPageState extends State<MafatihSectionPage> {
       margin: const EdgeInsets.only(top: 18),
       decoration: highlighted
           ? BoxDecoration(
-              color: theme.colorScheme.primaryContainer.withValues(
-                alpha: 0.35,
-              ),
+              color: theme.colorScheme.primaryContainer.withValues(alpha: 0.35),
               borderRadius: BorderRadius.circular(12),
             )
           : null,
