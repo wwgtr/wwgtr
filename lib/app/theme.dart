@@ -86,13 +86,16 @@ ThemeData _buildMyQuranDark() {
   );
 }
 
+/// Uses the system's own Material You palette as-is instead of re-deriving a
+/// fresh one from just its primary color: `dynamic_color` already hands us a
+/// complete, correctly-toned [ColorScheme] straight from Android, and
+/// reseeding through [ColorScheme.fromSeed] would only approximate it,
+/// producing visibly different surface/container tones than the rest of the
+/// device's apps -- exactly what the "ألوان جهازك" (your device's colors)
+/// label promises not to do.
 ThemeData _buildDynamicLight(ColorScheme? deviceScheme) {
-  final seedColor = deviceScheme?.primary ?? Colors.blue;
-  final colorScheme = ColorScheme.fromSeed(
-    seedColor: seedColor,
-    secondary: deviceScheme?.secondary,
-    tertiary: deviceScheme?.tertiary,
-  );
+  final colorScheme =
+      deviceScheme ?? ColorScheme.fromSeed(seedColor: Colors.blue);
   return ThemeData(
     useMaterial3: true,
     colorScheme: colorScheme,
@@ -101,13 +104,9 @@ ThemeData _buildDynamicLight(ColorScheme? deviceScheme) {
 }
 
 ThemeData _buildDynamicDark(ColorScheme? deviceScheme) {
-  final seedColor = deviceScheme?.primary ?? Colors.blue;
-  final colorScheme = ColorScheme.fromSeed(
-    brightness: Brightness.dark,
-    seedColor: seedColor,
-    secondary: deviceScheme?.secondary,
-    tertiary: deviceScheme?.tertiary,
-  );
+  final colorScheme =
+      deviceScheme ??
+      ColorScheme.fromSeed(seedColor: Colors.blue, brightness: Brightness.dark);
   return ThemeData(
     useMaterial3: true,
     colorScheme: colorScheme,

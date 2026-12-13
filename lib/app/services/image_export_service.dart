@@ -77,33 +77,19 @@ class ImageExportService {
   }
 
   /// Re-encodes raw PNG [bytes] into [format]. PNG is returned untouched.
-  Uint8List encode(
+  ///
+  /// Runs the actual decode/encode work on a background isolate via
+  /// [compute]: at "ultra" resolution a story-sized card is several
+  /// thousand pixels tall, and pure-Dart encoders (WebP especially) can take
+  /// long enough to freeze the whole app -- not just this screen -- if run
+  /// on the main isolate.
+  Future<Uint8List> encode(
     Uint8List bytes, {
     ExportImageFormat format = ExportImageFormat.png,
     int quality = 92,
   }) {
-    if (format == ExportImageFormat.png) return bytes;
-
-    final decoded = img.decodePng(bytes);
-    if (decoded == null) return bytes;
-
-    switch (format) {
-      case ExportImageFormat.png:
-        return bytes;
-      case ExportImageFormat.jpeg:
-        final canvas = img.Image(width: decoded.width, height: decoded.height);
-        img.fill(canvas, color: img.ColorRgb8(255, 255, 255));
-        final flattened = img.compositeImage(canvas, decoded);
-        return Uint8List.fromList(img.encodeJpg(flattened, quality: quality));
-      case ExportImageFormat.webp:
-        return Uint8List.fromList(
-          img.encodeWebP(decoded, lossless: false, quality: quality),
-        );
-      case ExportImageFormat.bmp:
-        return Uint8List.fromList(img.encodeBmp(decoded));
-      case ExportImageFormat.tiff:
-        return Uint8List.fromList(img.encodeTiff(decoded));
-    }
+    if (format == ExportImageFormat.png) return Future.value(bytes);
+    return compute(_encodeImage, _EncodeRequest(bytes, format, quality));
   }
 
   /// Saves [bytes] to the device gallery. Returns `true` on success.
@@ -163,5 +149,41 @@ class ImageExportService {
     );
     await file.saveTo(path);
     await SharePlus.instance.share(ShareParams(files: [file], text: text));
+  }
+}
+
+/// Input for [_encodeImage], kept as plain, isolate-transferable data.
+class _EncodeRequest {
+  const _EncodeRequest(this.bytes, this.format, this.quality);
+
+  final Uint8List bytes;
+  final ExportImageFormat format;
+  final int quality;
+}
+
+/// Runs on a background isolate via [compute]. Must be a top-level function.
+Uint8List _encodeImage(_EncodeRequest request) {
+  final bytes = request.bytes;
+  final decoded = img.decodePng(bytes);
+  if (decoded == null) return bytes;
+
+  switch (request.format) {
+    case ExportImageFormat.png:
+      return bytes;
+    case ExportImageFormat.jpeg:
+      final canvas = img.Image(width: decoded.width, height: decoded.height);
+      img.fill(canvas, color: img.ColorRgb8(255, 255, 255));
+      final flattened = img.compositeImage(canvas, decoded);
+      return Uint8List.fromList(
+        img.encodeJpg(flattened, quality: request.quality),
+      );
+    case ExportImageFormat.webp:
+      return Uint8List.fromList(
+        img.encodeWebP(decoded, lossless: false, quality: request.quality),
+      );
+    case ExportImageFormat.bmp:
+      return Uint8List.fromList(img.encodeBmp(decoded));
+    case ExportImageFormat.tiff:
+      return Uint8List.fromList(img.encodeTiff(decoded));
   }
 }
