@@ -10,8 +10,15 @@ import 'package:my_quran/app/services/mafatih_service.dart';
 import 'package:my_quran/app/utils.dart';
 
 /// Browses the bundled full text of Mafatih al-Jinan (offline, copyable).
+///
+/// When [embedded] is false (the default), this wraps itself in its own
+/// [Scaffold] and [AppBar] so it works as a standalone pushed page. Pass
+/// `embedded: true` when hosting it inside another page's own Scaffold
+/// (e.g. as a tab in [TabBarView]), to avoid a duplicate app bar.
 class MafatihBrowser extends StatefulWidget {
-  const MafatihBrowser({super.key});
+  const MafatihBrowser({this.embedded = false, super.key});
+
+  final bool embedded;
 
   @override
   State<MafatihBrowser> createState() => _MafatihBrowserState();
@@ -87,6 +94,16 @@ class _MafatihBrowserState extends State<MafatihBrowser> {
 
   @override
   Widget build(BuildContext context) {
+    final body = _buildBody(context);
+    if (widget.embedded) return body;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('مفاتيح الجنان')),
+      body: body,
+    );
+  }
+
+  Widget _buildBody(BuildContext context) {
     final theme = Theme.of(context);
 
     if (_error != null) {

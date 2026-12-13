@@ -559,7 +559,7 @@ class _IslamicHubPageState extends State<IslamicHubPage>
                   book: _duaa,
                   initialCategory: DuaaCategory.wasaya,
                 ),
-                const MafatihBrowser(),
+                const MafatihBrowser(embedded: true),
                 const IslamicToolsTab(),
                 const IslamicAdhkarTab(),
                 const IslamicListenTab(),

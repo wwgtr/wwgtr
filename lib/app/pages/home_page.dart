@@ -138,7 +138,7 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
       await TechCastleDialog.showIfNeeded(context);
     });
     unawaited(_loadHijriDate());
-    _fontSizeController.addListener(() => setState(() {}));
+    _fontSizeController.addListener(_onFontSizeChanged);
     _recitation.addListener(_onRecitationChanged);
     _recitation.currentVerse.addListener(_onRecitationVerse);
     unawaited(_recitation.init());
@@ -347,6 +347,10 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
         duration: const Duration(seconds: 3),
       ),
     );
+  }
+
+  void _onFontSizeChanged() {
+    if (mounted) setState(() {});
   }
 
   void _onScrollingModeChanged() {
@@ -774,7 +778,7 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
     _currentPositionNotifier.dispose();
     Quran.instance.data.removeListener(_onQuranDataChanged);
     widget.settingsController.removeListener(_onScrollingModeChanged);
-    _fontSizeController.dispose();
+    _fontSizeController.removeListener(_onFontSizeChanged);
     _recitation.removeListener(_onRecitationChanged);
     _recitation.currentVerse.removeListener(_onRecitationVerse);
     ReadingSessionTracker.instance.detach();
