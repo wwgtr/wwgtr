@@ -2,10 +2,8 @@ part of 'settings_screen.dart';
 
 Future<void> _openTelegramChannel(BuildContext context) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
-  for (final link in [
-    TelegramChannelLink.appUri,
-    TelegramChannelLink.webUrl,
-  ]) {
+  const links = [TelegramChannelLink.appUri, TelegramChannelLink.webUrl];
+  for (final link in links) {
     try {
       final opened = await launchUrl(
         Uri.parse(link),
@@ -16,9 +14,8 @@ Future<void> _openTelegramChannel(BuildContext context) async {
       // Try the next link.
     }
   }
-  messenger?.showSnackBar(
-    const SnackBar(content: Text('تعذّر فتح رابط قناة التحديثات')),
-  );
+  const message = 'تعذّر فتح رابط قناة التحديثات';
+  messenger?.showSnackBar(const SnackBar(content: Text(message)));
 }
 
 class AboutSettings extends StatefulWidget {

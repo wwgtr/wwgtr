@@ -65,9 +65,7 @@ void main() {
     });
 
     test(
-      'the same solar event stays the same absolute instant regardless of '
-      "which city timezone offset it's labeled with "
-      '(regression for the device-timezone bug)',
+      'same instant regardless of city timezone label (timezone bug fix)',
       () {
         // Two cities at the exact same coordinates — physically the same
         // solar event — but declared with different fixed UTC offsets, as
