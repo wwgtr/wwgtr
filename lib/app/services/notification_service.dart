@@ -333,7 +333,7 @@ class NotificationService {
   }
 
   /// Keeps the native whole-phone silence (which also works while the app is
-  /// fully closed, unlike [AdhanPlayerService]'s in-app one) in sync with
+  /// fully closed, unlike AdhanPlayerService's in-app one) in sync with
   /// the adhan-sound notification schedule and the user's own preference.
   Future<void> _syncAdhanDnd({
     required bool adhanSound,
