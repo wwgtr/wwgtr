@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show TapGestureRecognizer;
 import 'package:flutter/material.dart';
 import 'package:my_quran/app/models/offline_tafsir.dart';
 import 'package:my_quran/app/models/sarf.dart';
@@ -7,6 +8,7 @@ import 'package:my_quran/app/services/asbab_service.dart';
 import 'package:my_quran/app/services/irab_service.dart';
 import 'package:my_quran/app/services/lexicon_service.dart';
 import 'package:my_quran/app/services/offline_tafsir_service.dart';
+import 'package:my_quran/app/services/quran_reference_resolver.dart';
 import 'package:my_quran/app/services/sarf_service.dart';
 import 'package:my_quran/app/services/settings_service.dart';
 import 'package:my_quran/app/services/tafsir_excerpt_service.dart';
@@ -385,6 +387,12 @@ class _VerseTafsirSheetState extends State<_VerseTafsirSheet> {
         return _OfflineEntriesView(
           entries: entries,
           accent: _accentFor(selected.id),
+          onJumpToAyah: widget.onJumpToAyah == null
+              ? null
+              : (surah, ayah) {
+                  Navigator.of(context).pop();
+                  widget.onJumpToAyah!(surah, ayah);
+                },
         );
       case _SourceKind.irab:
         final irab = data as IrabAyah?;
@@ -473,10 +481,15 @@ class _EntriesView extends StatelessWidget {
 }
 
 class _OfflineEntriesView extends StatelessWidget {
-  const _OfflineEntriesView({required this.entries, required this.accent});
+  const _OfflineEntriesView({
+    required this.entries,
+    required this.accent,
+    this.onJumpToAyah,
+  });
 
   final List<TafsirEntry> entries;
   final Color accent;
+  final void Function(int surah, int ayah)? onJumpToAyah;
 
   @override
   Widget build(BuildContext context) {
@@ -499,6 +512,7 @@ class _OfflineEntriesView extends StatelessWidget {
           rtl: true,
           theme: theme,
           accent: accent,
+          onJumpToAyah: onJumpToAyah,
         );
       },
     );
@@ -1001,6 +1015,7 @@ class _SourceCard extends StatelessWidget {
     required this.rtl,
     required this.theme,
     required this.accent,
+    this.onJumpToAyah,
   });
 
   final IconData icon;
@@ -1009,6 +1024,11 @@ class _SourceCard extends StatelessWidget {
   final bool rtl;
   final ThemeData theme;
   final Color accent;
+
+  /// When set, a quoted Qur'an fragment inside [body] (written between «»,
+  /// as the bundled tafsir books quote one verse while discussing another)
+  /// is made tappable whenever it unambiguously names a single verse.
+  final void Function(int surah, int ayah)? onJumpToAyah;
 
   @override
   Widget build(BuildContext context) {
@@ -1049,15 +1069,111 @@ class _SourceCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            SelectableText(
-              body,
-              textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+            _LinkedBody(
+              text: body,
+              rtl: rtl,
               style: theme.textTheme.bodyMedium?.copyWith(height: 1.8),
+              accent: color,
+              onJumpToAyah: onJumpToAyah,
             ),
           ],
         ),
       ),
     );
+  }
+}
+
+/// Renders [text] as selectable text, turning any «quoted» Qur'an fragment
+/// that [QuranReferenceResolver] can resolve to exactly one verse into a
+/// tappable link via [onJumpToAyah]. Unresolved or ambiguous quotes (and all
+/// text when [onJumpToAyah] is null) render exactly as plain text.
+class _LinkedBody extends StatefulWidget {
+  const _LinkedBody({
+    required this.text,
+    required this.rtl,
+    required this.style,
+    required this.accent,
+    this.onJumpToAyah,
+  });
+
+  final String text;
+  final bool rtl;
+  final TextStyle? style;
+  final Color accent;
+  final void Function(int surah, int ayah)? onJumpToAyah;
+
+  @override
+  State<_LinkedBody> createState() => _LinkedBodyState();
+}
+
+class _LinkedBodyState extends State<_LinkedBody> {
+  static final RegExp _quote = RegExp('«([^»]{4,300})»');
+
+  final List<TapGestureRecognizer> _recognizers = [];
+
+  @override
+  void dispose() {
+    for (final recognizer in _recognizers) {
+      recognizer.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final onJumpToAyah = widget.onJumpToAyah;
+    if (onJumpToAyah == null) {
+      return SelectableText(
+        widget.text,
+        textDirection: widget.rtl ? TextDirection.rtl : TextDirection.ltr,
+        style: widget.style,
+      );
+    }
+    return SelectableText.rich(
+      TextSpan(children: _buildSpans(onJumpToAyah)),
+      textDirection: widget.rtl ? TextDirection.rtl : TextDirection.ltr,
+      style: widget.style,
+    );
+  }
+
+  List<InlineSpan> _buildSpans(void Function(int surah, int ayah) onJump) {
+    for (final recognizer in _recognizers) {
+      recognizer.dispose();
+    }
+    _recognizers.clear();
+
+    final spans = <InlineSpan>[];
+    var cursor = 0;
+    for (final match in _quote.allMatches(widget.text)) {
+      if (match.start > cursor) {
+        spans.add(TextSpan(text: widget.text.substring(cursor, match.start)));
+      }
+      final target = QuranReferenceResolver.instance.resolve(match.group(1)!);
+      if (target == null) {
+        spans.add(TextSpan(text: match.group(0)));
+      } else {
+        final recognizer = TapGestureRecognizer()
+          ..onTap = () => onJump(target.surah, target.ayah);
+        _recognizers.add(recognizer);
+        spans.add(
+          TextSpan(
+            text: match.group(0),
+            recognizer: recognizer,
+            style: TextStyle(
+              color: widget.accent,
+              fontWeight: FontWeight.bold,
+              decoration: TextDecoration.underline,
+              decorationColor: widget.accent,
+            ),
+          ),
+        );
+      }
+      cursor = match.end;
+    }
+    if (cursor < widget.text.length) {
+      spans.add(TextSpan(text: widget.text.substring(cursor)));
+    }
+    return spans;
   }
 }
 
