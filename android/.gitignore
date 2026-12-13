@@ -12,3 +12,7 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+# Exception: a plain debug-only keystore (standard "android"/"androiddebugkey"
+# credentials, no real secret) committed on purpose so every CI build signs
+# debug APKs the same way -- see the comment next to it in app/build.gradle.kts.
+!app/debug.keystore

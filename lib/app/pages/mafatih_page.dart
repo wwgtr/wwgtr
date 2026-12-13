@@ -420,6 +420,11 @@ class _MafatihSectionPageState extends State<MafatihSectionPage> {
   double _fontSize = 19;
   final Map<String, GlobalKey> _itemKeys = {};
 
+  /// For [MafatihSectionPage.isIndexSection]: whether the index is shown
+  /// sorted alphabetically by title instead of in the printed book's own
+  /// page order (the default).
+  bool _indexAlphabetical = false;
+
   MafatihSection get _section => widget.section;
 
   @override
@@ -499,6 +504,19 @@ class _MafatihSectionPageState extends State<MafatihSectionPage> {
       appBar: AppBar(
         title: Text(section.title, overflow: TextOverflow.ellipsis),
         actions: [
+          if (widget.isIndexSection)
+            IconButton(
+              tooltip: _indexAlphabetical
+                  ? 'ترتيب كما بالكتاب (حسب الصفحة)'
+                  : 'ترتيب أبجدي',
+              onPressed: () =>
+                  setState(() => _indexAlphabetical = !_indexAlphabetical),
+              icon: Icon(
+                _indexAlphabetical
+                    ? Icons.menu_book_outlined
+                    : Icons.sort_by_alpha,
+              ),
+            ),
           IconButton(
             tooltip: 'تصغير الخط',
             onPressed: _fontSize <= 15
@@ -645,8 +663,14 @@ class _MafatihSectionPageState extends State<MafatihSectionPage> {
   /// list: entries with a resolved [MafatihSectionPage.indexTargets] jump
   /// straight to what they refer to; the rest stay inert, exactly as
   /// before, rather than risk a guessed link to the wrong place.
+  ///
+  /// Defaults to the printed book's own page order; [_indexAlphabetical]
+  /// switches to an A-to-Z sort by title instead, for readers who want to
+  /// scan for a subject rather than browse page by page.
   Widget _buildIndexList(ThemeData theme) {
-    final items = _section.items;
+    final items = _indexAlphabetical
+        ? _sortedByTitle(_section.items)
+        : _section.items;
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
       itemCount: items.length,
@@ -692,6 +716,22 @@ class _MafatihSectionPageState extends State<MafatihSectionPage> {
         ),
       ),
     );
+  }
+
+  static final RegExp _indexParens = RegExp('[()]');
+
+  static List<MafatihItem> _sortedByTitle(List<MafatihItem> items) {
+    final sorted = [...items];
+    sorted.sort((a, b) {
+      final keyA = normalizeArabic(
+        (a.title.isNotEmpty ? a.title : a.text).replaceAll(_indexParens, ''),
+      ).trim();
+      final keyB = normalizeArabic(
+        (b.title.isNotEmpty ? b.title : b.text).replaceAll(_indexParens, ''),
+      ).trim();
+      return keyA.compareTo(keyB);
+    });
+    return sorted;
   }
 }
 

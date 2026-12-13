@@ -60,7 +60,27 @@ android {
             enableV2Signing = true
             enableV3Signing = true
         }
+        // A committed, stable debug keystore (standard Android debug
+        // alias/password). Without this, each CI runner is a fresh machine
+        // with no ~/.android/debug.keystore, so the Android Gradle plugin
+        // silently generates a brand-new random one on every single build --
+        // meaning every CI-built debug APK was signed with a different
+        // certificate than the last, which makes Android refuse to install a
+        // new build over whichever one is already on the phone (no visible
+        // error in many launchers -- the old, possibly buggy build just
+        // keeps running). Keeping one fixed keystore here makes every build
+        // install as a normal update over the previous one.
+        getByName("debug") {
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+        }
     }
+    // Note: AGP registers a "debug" signingConfig by default (pointing at
+    // ~/.android/debug.keystore); getByName("debug") above just replaces
+    // its storeFile/credentials with the committed keystore, and the
+    // default "debug" buildType already uses signingConfigs["debug"].
 
     dependenciesInfo {
         // Disables dependency metadata when building APKs.
