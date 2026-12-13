@@ -8,6 +8,7 @@ import 'package:my_quran/app/models/khatma.dart';
 import 'package:my_quran/app/pages/islamic_hub_page.dart';
 import 'package:my_quran/app/services/khatma_service.dart';
 import 'package:my_quran/app/services/memorization_service.dart';
+import 'package:my_quran/app/services/notification_service.dart';
 import 'package:my_quran/app/services/reading_stats_service.dart';
 import 'package:my_quran/app/utils.dart';
 import 'package:my_quran/app/widgets/journey_share_card.dart';
@@ -59,6 +60,11 @@ class _JourneyPageState extends State<JourneyPage> {
       appBar: AppBar(
         title: const Text('رحلتي'),
         actions: [
+          IconButton(
+            tooltip: 'تذكير الورد اليومي',
+            icon: const Icon(Icons.notifications_outlined),
+            onPressed: () => showWirdReminderSheet(context),
+          ),
           IconButton(
             tooltip: 'تصدير الملخص',
             icon: const Icon(Icons.ios_share_outlined),
@@ -1544,3 +1550,138 @@ String _n(int value) => getArabicNumber(value);
 
 String _arabicDate(DateTime date) =>
     '${_n(date.year)}/${_n(date.month)}/${_n(date.day)}';
+
+Future<void> showWirdReminderSheet(BuildContext context) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => const _WirdReminderSheet(),
+  );
+}
+
+class _WirdReminderSheet extends StatefulWidget {
+  const _WirdReminderSheet();
+
+  @override
+  State<_WirdReminderSheet> createState() => _WirdReminderSheetState();
+}
+
+class _WirdReminderSheetState extends State<_WirdReminderSheet> {
+  WirdReminderSettings? _settings;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    final settings = await NotificationService().wirdReminderSettings();
+    if (mounted) setState(() => _settings = settings);
+  }
+
+  Future<void> _pickTime() async {
+    final settings = _settings;
+    if (settings == null) return;
+    final initial = TimeOfDay(hour: settings.hour, minute: settings.minute);
+    final picked = await showTimePicker(context: context, initialTime: initial);
+    if (picked == null) return;
+    setState(() {
+      _settings = settings.copyWith(hour: picked.hour, minute: picked.minute);
+    });
+  }
+
+  Future<void> _save() async {
+    final settings = _settings;
+    if (settings == null) return;
+    setState(() => _saving = true);
+    if (settings.enabled) await NotificationService().requestPermissions();
+    await NotificationService().saveWirdReminderSettings(settings);
+    if (!mounted) return;
+    setState(() => _saving = false);
+    Navigator.pop(context);
+  }
+
+  String _format(int hour, int minute) {
+    final period = hour < 12 ? 'ص' : 'م';
+    final h = hour % 12 == 0 ? 12 : hour % 12;
+    final m = minute.toString().padLeft(2, '0');
+    return '$h:$m $period';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final settings = _settings;
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          0,
+          16,
+          16 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: settings == null
+            ? const SizedBox(
+                height: 180,
+                child: Center(child: CircularProgressIndicator()),
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'تذكير الورد اليومي',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'تذكير محلي يعمل دون إنترنت بوقت تقرأ فيه وِردك من '
+                    'القرآن كل يوم.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      height: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    secondary: const Icon(Icons.menu_book_outlined),
+                    value: settings.enabled,
+                    onChanged: (value) => setState(
+                      () => _settings = settings.copyWith(enabled: value),
+                    ),
+                    title: const Text('تفعيل التذكير'),
+                    subtitle: Text(_format(settings.hour, settings.minute)),
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const SizedBox(width: 24),
+                    title: const Text('وقت التذكير'),
+                    trailing: TextButton(
+                      onPressed: settings.enabled ? _pickTime : null,
+                      child: const Text('تغيير'),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  FilledButton.icon(
+                    onPressed: _saving ? null : _save,
+                    icon: _saving
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.check),
+                    label: const Text('حفظ'),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+}

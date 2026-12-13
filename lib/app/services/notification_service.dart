@@ -45,6 +45,26 @@ class AdhkarReminderSettings {
   );
 }
 
+/// Persisted schedule for the optional daily Qur'an-wird reminder.
+class WirdReminderSettings {
+  const WirdReminderSettings({
+    this.enabled = false,
+    this.hour = 20,
+    this.minute = 0,
+  });
+
+  final bool enabled;
+  final int hour;
+  final int minute;
+
+  WirdReminderSettings copyWith({bool? enabled, int? hour, int? minute}) =>
+      WirdReminderSettings(
+        enabled: enabled ?? this.enabled,
+        hour: hour ?? this.hour,
+        minute: minute ?? this.minute,
+      );
+}
+
 /// Schedules the pre-prayer alerts and the weekly Al-Kahf reminder.
 class NotificationService {
   factory NotificationService() => _instance;
@@ -64,6 +84,9 @@ class NotificationService {
   static const String adhkarEveningEnabledKey = 'notify_adhkar_evening_enabled';
   static const String adhkarEveningHourKey = 'notify_adhkar_evening_hour';
   static const String adhkarEveningMinuteKey = 'notify_adhkar_evening_minute';
+  static const String wirdEnabledKey = 'notify_wird_enabled';
+  static const String wirdHourKey = 'notify_wird_hour';
+  static const String wirdMinuteKey = 'notify_wird_minute';
 
   static const String contentTypeVerse = 'verse';
   static const String contentTypeWisdom = 'wisdom';
@@ -85,6 +108,7 @@ class NotificationService {
   static const int _globalEventId = 4600;
   static const int _adhkarMorningId = 4700;
   static const int _adhkarEveningId = 4701;
+  static const int _wirdId = 4800;
 
   static const String _channelId = 'prayer_times';
   static const String _channelName = 'مواقيت الصلاة';
@@ -579,6 +603,58 @@ class NotificationService {
     await _plugin.cancel(id: _adhkarMorningId);
     await _plugin.cancel(id: _adhkarEveningId);
   }
+
+  // ── Daily wird reminder ──
+
+  Future<WirdReminderSettings> wirdReminderSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+    return WirdReminderSettings(
+      enabled: prefs.getBool(wirdEnabledKey) ?? false,
+      hour: prefs.getInt(wirdHourKey) ?? 20,
+      minute: prefs.getInt(wirdMinuteKey) ?? 0,
+    );
+  }
+
+  Future<void> saveWirdReminderSettings(WirdReminderSettings settings) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(wirdEnabledKey, settings.enabled);
+    await prefs.setInt(wirdHourKey, settings.hour);
+    await prefs.setInt(wirdMinuteKey, settings.minute);
+    await scheduleWirdReminder();
+  }
+
+  Future<void> scheduleWirdReminder({DateTime? now}) async {
+    await init();
+    if (!_available) return;
+    await cancelWirdReminder();
+    final settings = await wirdReminderSettings();
+    if (!settings.enabled) return;
+
+    final current = now ?? DateTime.now();
+    await _schedule(
+      id: _wirdId,
+      title: 'وِرد اليوم',
+      body: 'لم ينتهِ اليوم بعد — خصص دقائق لقراءة وِردك من القرآن.',
+      scheduled: _nextDaily(settings.hour, settings.minute, current),
+      repeat: DateTimeComponents.time,
+      details: _wirdDetails,
+    );
+  }
+
+  Future<void> cancelWirdReminder() async {
+    await init();
+    if (!_available) return;
+    await _plugin.cancel(id: _wirdId);
+  }
+
+  static const NotificationDetails _wirdDetails = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'wird_reminder',
+      'تذكير الورد اليومي',
+      channelDescription: 'تذكير يومي بقراءة ورد من القرآن',
+      category: AndroidNotificationCategory.reminder,
+    ),
+  );
 
   tz.TZDateTime _nextDaily(int hour, int minute, DateTime now) {
     var next = tz.TZDateTime(
