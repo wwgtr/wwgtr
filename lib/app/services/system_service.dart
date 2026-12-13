@@ -110,4 +110,30 @@ class SystemService {
       return false;
     }
   }
+
+  /// Arms native alarms that silence the phone at each clock time in [times]
+  /// (local time, only hour/minute are used) for [durationMinutes], so the
+  /// adhan is silenced for the whole phone even if the app is fully closed
+  /// when the prayer notification fires. Replaces any previously scheduled
+  /// times.
+  Future<void> scheduleAdhanDnd(
+    List<DateTime> times, {
+    int durationMinutes = 3,
+  }) async {
+    try {
+      await _channel.invokeMethod<bool>('scheduleAdhanDnd', {
+        'minutesOfDay': [
+          for (final time in times) time.hour * 60 + time.minute,
+        ],
+        'durationMinutes': durationMinutes,
+      });
+    } catch (_) {}
+  }
+
+  /// Cancels every alarm armed by [scheduleAdhanDnd].
+  Future<void> cancelAdhanDnd() async {
+    try {
+      await _channel.invokeMethod<bool>('cancelAdhanDnd');
+    } catch (_) {}
+  }
 }

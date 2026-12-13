@@ -131,8 +131,14 @@ class _AdhanSettingsPanelState extends State<AdhanSettingsPanel> {
     await _adhanService.setSilenceDuringAdhan(value: value);
     if (!mounted) return;
     setState(() => _silence = value);
-    if (value && !_dndGranted) {
-      await _grantDnd();
+    if (value) {
+      if (!_dndGranted) await _grantDnd();
+      // The next prayer reschedule (app resume, or the toggle above) arms
+      // the background silence; nothing to do here beyond that.
+    } else {
+      // Take effect immediately rather than waiting for the next reschedule
+      // -- the user just asked for their phone to stop being silenced.
+      await const SystemService().cancelAdhanDnd();
     }
   }
 

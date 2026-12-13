@@ -6,6 +6,7 @@ import 'package:my_quran/app/services/adhan_service.dart';
 import 'package:my_quran/app/services/ahkam_service.dart';
 import 'package:my_quran/app/services/hijri_calendar_service.dart';
 import 'package:my_quran/app/services/prayer_times_service.dart';
+import 'package:my_quran/app/services/system_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
@@ -300,6 +301,7 @@ class NotificationService {
     final zone = tz.local;
     final adhanSound = await AdhanService().notificationSoundEnabled();
     final details = _prayerDetails(adhanSound: adhanSound);
+    final adhanFireTimes = <DateTime>[];
 
     for (var i = 0; i < mainPrayerKeys.length; i++) {
       final key = mainPrayerKeys[i];
@@ -311,6 +313,7 @@ class NotificationService {
       if (!fireAt.isAfter(current)) {
         fireAt = fireAt.add(const Duration(days: 1));
       }
+      adhanFireTimes.add(fireAt);
 
       final label = prayerLabels[key] ?? key;
       final body = await _contentBody(_dayOfYear(current) + i);
@@ -324,6 +327,23 @@ class NotificationService {
         repeat: DateTimeComponents.time,
         details: details,
       );
+    }
+
+    await _syncAdhanDnd(adhanSound: adhanSound, fireTimes: adhanFireTimes);
+  }
+
+  /// Keeps the native whole-phone silence (which also works while the app is
+  /// fully closed, unlike [AdhanPlayerService]'s in-app one) in sync with
+  /// the adhan-sound notification schedule and the user's own preference.
+  Future<void> _syncAdhanDnd({
+    required bool adhanSound,
+    required List<DateTime> fireTimes,
+  }) async {
+    final wantsSilence = await AdhanService().silenceDuringAdhan();
+    if (adhanSound && wantsSilence && fireTimes.isNotEmpty) {
+      await const SystemService().scheduleAdhanDnd(fireTimes);
+    } else {
+      await const SystemService().cancelAdhanDnd();
     }
   }
 
@@ -377,6 +397,7 @@ class NotificationService {
     for (var i = 0; i < mainPrayerKeys.length; i++) {
       await _plugin.cancel(id: _prayerIdBase + i);
     }
+    await const SystemService().cancelAdhanDnd();
   }
 
   /// Schedules a morning reminder for the next [hijriScheduleDays] days that

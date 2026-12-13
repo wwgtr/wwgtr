@@ -16,10 +16,6 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private val channelName = "com.quran.techcsl/system"
 
-    // Remembered so the adhan silence can be undone exactly.
-    private var previousInterruptionFilter: Int? = null
-    private var previousRingerMode: Int? = null
-
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(
@@ -53,6 +49,18 @@ class MainActivity : FlutterActivity() {
                     result.success(
                         text != null && pkg != null && shareTextToApp(text, pkg),
                     )
+                }
+                "scheduleAdhanDnd" -> {
+                    val times = call.argument<List<*>>("minutesOfDay")
+                    val duration = call.argument<Int>("durationMinutes")
+                    if (times != null && duration != null) {
+                        scheduleAdhanDnd(times.mapNotNull { (it as? Number)?.toInt() }, duration)
+                    }
+                    result.success(true)
+                }
+                "cancelAdhanDnd" -> {
+                    cancelAdhanDnd()
+                    result.success(true)
                 }
                 else -> result.notImplemented()
             }
@@ -234,49 +242,34 @@ class MainActivity : FlutterActivity() {
     /**
      * Silences the device for the duration of the adhan: it turns on "Do Not
      * Disturb" (which also mutes incoming calls) and the silent ringer, after
-     * remembering the previous state so it can be restored.
+     * remembering the previous state so it can be restored. Delegates to
+     * [AdhanDndController], which keeps that previous state in
+     * SharedPreferences rather than on this Activity, so the same silence
+     * and restore also work from [AdhanDndReceiver] with no Activity (or
+     * Flutter engine) around at all.
      */
     private fun enableAdhanDnd(): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return false
-        val manager =
-            getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (!manager.isNotificationPolicyAccessGranted) return false
-        return try {
-            if (previousInterruptionFilter == null) {
-                previousInterruptionFilter = manager.currentInterruptionFilter
-            }
-            manager.setInterruptionFilter(
-                NotificationManager.INTERRUPTION_FILTER_NONE,
-            )
-            val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-            if (previousRingerMode == null) {
-                previousRingerMode = audio.ringerMode
-            }
-            audio.ringerMode = AudioManager.RINGER_MODE_SILENT
-            true
-        } catch (error: Exception) {
-            false
-        }
+        return AdhanDndController.enable(applicationContext)
     }
 
     /** Restores the interruption filter and ringer saved by [enableAdhanDnd]. */
     private fun disableAdhanDnd(): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return false
-        val manager =
-            getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        return try {
-            val filter = previousInterruptionFilter
-            if (filter != null && manager.isNotificationPolicyAccessGranted) {
-                manager.setInterruptionFilter(filter)
-            }
-            previousInterruptionFilter = null
-            val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-            val mode = previousRingerMode
-            if (mode != null) audio.ringerMode = mode
-            previousRingerMode = null
-            true
-        } catch (error: Exception) {
-            false
-        }
+        return AdhanDndController.disable(applicationContext)
+    }
+
+    /**
+     * Schedules [AdhanDndReceiver] to silence the phone at each of [times]
+     * (minutes since local midnight) for [durationMinutes], replacing any
+     * previously scheduled slots.
+     */
+    private fun scheduleAdhanDnd(times: List<Int>, durationMinutes: Int) {
+        val pairs = times.map { it / 60 to it % 60 }
+        AdhanDndReceiver.schedule(applicationContext, pairs, durationMinutes)
+    }
+
+    private fun cancelAdhanDnd() {
+        AdhanDndReceiver.cancelAll(applicationContext)
     }
 }
