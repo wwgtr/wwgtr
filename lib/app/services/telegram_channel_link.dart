@@ -1,6 +1,6 @@
 /// The app's own Telegram updates channel.
 ///
-/// Unlike [TechCastleLink] (a separate cross-promotion), this one is the
+/// Unlike the separate "Tech Castle" cross-promotion link, this one is the
 /// app's own channel and is kept as a plain, readable constant.
 class TelegramChannelLink {
   TelegramChannelLink._();

@@ -541,8 +541,8 @@ class PrayerTimesService {
 
   // ── Math helpers (port of the PrayTimes-style engine) ──
 
-  /// Converts an hour/minute pair that is already expressed in [city]'s own
-  /// fixed civil UTC offset into a correct absolute [DateTime].
+  /// Converts an hour/minute pair that is already expressed in the city's
+  /// own fixed civil UTC offset into a correct absolute [DateTime].
   ///
   /// The calculation engine (and the remote API) both return wall-clock
   /// values for the *selected city*, via its own `timezone` field — not for
