@@ -212,6 +212,14 @@ class _CategoryFormDialog extends StatefulWidget {
 class _CategoryFormDialogState extends State<_CategoryFormDialog> {
   late Color _selectedColor;
 
+  @override
+  void dispose() {
+    // Owned exclusively by this one-shot dialog -- the caller creates it
+    // just to pass in and never reuses or disposes it afterwards.
+    widget.titleController.dispose();
+    super.dispose();
+  }
+
   static const List<Color> _colors = [
     Colors.blue,
     Colors.red,

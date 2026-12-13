@@ -782,6 +782,7 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
     _recitation.removeListener(_onRecitationChanged);
     _recitation.currentVerse.removeListener(_onRecitationVerse);
     ReadingSessionTracker.instance.detach();
+    bookmarkRevision.dispose();
     super.dispose();
   }
 
