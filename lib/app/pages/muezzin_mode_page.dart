@@ -128,7 +128,7 @@ class _MuezzinModePageState extends State<MuezzinModePage> {
     final selectedPlaying = _selected != null && _playingId == _selected!.id;
 
     return Scaffold(
-      appBar: const AppBar(title: Text('وضع المؤذن')),
+      appBar: AppBar(title: const Text('وضع المؤذن')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
