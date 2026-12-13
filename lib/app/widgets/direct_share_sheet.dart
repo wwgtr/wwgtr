@@ -13,12 +13,7 @@ class _DirectShareTarget {
 }
 
 const List<_DirectShareTarget> _targets = [
-  _DirectShareTarget(
-    'واتساب',
-    Icons.chat,
-    'com.whatsapp',
-    Color(0xFF25D366),
-  ),
+  _DirectShareTarget('واتساب', Icons.chat, 'com.whatsapp', Color(0xFF25D366)),
   _DirectShareTarget(
     'تيليجرام',
     Icons.send,
