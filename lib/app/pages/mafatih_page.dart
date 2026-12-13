@@ -660,18 +660,22 @@ class _MafatihSectionPageState extends State<MafatihSectionPage> {
               : const Icon(Icons.chevron_left, size: 20),
           onTap: target == null
               ? null
-              : () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => MafatihSectionPage(
-                      partTitle: target.partTitle,
-                      section: target.section,
-                      highlightItemId: target.itemId,
-                    ),
-                  ),
-                ),
+              : () => _openIndexTarget(context, target),
         );
       },
+    );
+  }
+
+  void _openIndexTarget(BuildContext context, MafatihIndexTarget target) {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => MafatihSectionPage(
+          partTitle: target.partTitle,
+          section: target.section,
+          highlightItemId: target.itemId,
+        ),
+      ),
     );
   }
 }
