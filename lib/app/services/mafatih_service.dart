@@ -16,8 +16,13 @@ class MafatihService {
   static const String _indexAsset = 'assets/mafatih/index.json';
   static const String _bookAsset = 'assets/mafatih/mafatih.json.gz';
 
+  /// The `group` value of the part(s) holding the printed book's own table
+  /// of contents (currently a single part, "الفهرس").
+  static const String indexGroup = 'الفهارس';
+
   MafatihInfo? _info;
   MafatihBook? _book;
+  Map<String, MafatihIndexTarget>? _indexTargets;
   Future<MafatihInfo>? _infoPending;
   Future<MafatihBook>? _bookPending;
 
@@ -52,6 +57,69 @@ class MafatihService {
   Future<List<MafatihSection>> allSections() async {
     final book = await this.book();
     return [for (final part in book.parts) ...part.sections];
+  }
+
+  /// Resolves each entry of the printed book's own "فهرس" (table of
+  /// contents) to the section -- and, when the match is unambiguous, the
+  /// exact item -- it actually refers to, keyed by the index entry's own id.
+  ///
+  /// The index was written for a paginated book and otherwise just shows a
+  /// page number that means nothing inside the app. Matching is by exact
+  /// title (ignoring diacritics, alef/yeh/taa-marbuta spelling variants and
+  /// surrounding punctuation); an entry is only resolved when that title
+  /// occurs in exactly one place in the rest of the book, so a tap never
+  /// lands somewhere wrong -- an entry with no match, or more than one, is
+  /// left unresolved rather than guessed.
+  Future<Map<String, MafatihIndexTarget>> indexTargets() async {
+    final cached = _indexTargets;
+    if (cached != null) return cached;
+
+    final book = await this.book();
+    final candidates = <String, List<MafatihIndexTarget>>{};
+    for (final part in book.parts) {
+      if (part.group == indexGroup) continue;
+      for (final section in part.sections) {
+        final sectionKey = _indexKey(section.title);
+        if (sectionKey.isNotEmpty) {
+          (candidates[sectionKey] ??= []).add(
+            MafatihIndexTarget(partTitle: part.title, section: section),
+          );
+        }
+        for (final item in section.items) {
+          final itemKey = _indexKey(item.title);
+          if (itemKey.isEmpty) continue;
+          (candidates[itemKey] ??= []).add(
+            MafatihIndexTarget(
+              partTitle: part.title,
+              section: section,
+              itemId: item.id,
+            ),
+          );
+        }
+      }
+    }
+
+    final resolved = <String, MafatihIndexTarget>{};
+    for (final part in book.parts) {
+      if (part.group != indexGroup) continue;
+      for (final section in part.sections) {
+        for (final item in section.items) {
+          final matches = candidates[_indexKey(item.title)];
+          if (matches != null && matches.length == 1) {
+            resolved[item.id] = matches.single;
+          }
+        }
+      }
+    }
+    return _indexTargets = resolved;
+  }
+
+  static final RegExp _indexPunctuation = RegExp('[()«»"“”]');
+  static final RegExp _indexWhitespace = RegExp(r'\s+');
+
+  static String _indexKey(String title) {
+    final stripped = title.replaceAll(_indexPunctuation, '');
+    return normalizeArabic(stripped).trim().replaceAll(_indexWhitespace, ' ');
   }
 
   /// Normalized haystack for a section: title, intro and all item text.

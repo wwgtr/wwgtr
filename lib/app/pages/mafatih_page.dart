@@ -23,6 +23,7 @@ class _MafatihBrowserState extends State<MafatihBrowser> {
 
   MafatihBook? _book;
   Map<String, String> _haystack = const {};
+  Map<String, MafatihIndexTarget> _indexTargets = const {};
   String _query = '';
   Object? _error;
 
@@ -41,9 +42,11 @@ class _MafatihBrowserState extends State<MafatihBrowser> {
   Future<void> _load() async {
     try {
       final book = await _service.book();
+      final indexTargets = await _service.indexTargets();
       if (!mounted) return;
       setState(() {
         _book = book;
+        _indexTargets = indexTargets;
         _haystack = {
           for (final part in book.parts)
             for (final section in part.sections)
@@ -72,8 +75,12 @@ class _MafatihBrowserState extends State<MafatihBrowser> {
     Navigator.push(
       context,
       MaterialPageRoute<void>(
-        builder: (_) =>
-            MafatihSectionPage(partTitle: part.title, section: section),
+        builder: (_) => MafatihSectionPage(
+          partTitle: part.title,
+          section: section,
+          isIndexSection: part.group == MafatihService.indexGroup,
+          indexTargets: _indexTargets,
+        ),
       ),
     );
   }
@@ -366,11 +373,27 @@ class MafatihSectionPage extends StatefulWidget {
   const MafatihSectionPage({
     required this.partTitle,
     required this.section,
+    this.isIndexSection = false,
+    this.indexTargets = const {},
+    this.highlightItemId,
     super.key,
   });
 
   final String partTitle;
   final MafatihSection section;
+
+  /// Whether [section] is (part of) the printed book's own "فهرس"/table of
+  /// contents, which is rendered as a tappable list instead of normal
+  /// running text.
+  final bool isIndexSection;
+
+  /// Resolved navigation targets for [isIndexSection], keyed by the index
+  /// entry's item id. Ignored otherwise.
+  final Map<String, MafatihIndexTarget> indexTargets;
+
+  /// When arriving here from a resolved index entry, the id of the item to
+  /// scroll to and highlight.
+  final String? highlightItemId;
 
   @override
   State<MafatihSectionPage> createState() => _MafatihSectionPageState();
@@ -378,8 +401,28 @@ class MafatihSectionPage extends StatefulWidget {
 
 class _MafatihSectionPageState extends State<MafatihSectionPage> {
   double _fontSize = 19;
+  final Map<String, GlobalKey> _itemKeys = {};
 
   MafatihSection get _section => widget.section;
+
+  @override
+  void initState() {
+    super.initState();
+    final targetId = widget.highlightItemId;
+    if (targetId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final key = _itemKeys[targetId];
+        final itemContext = key?.currentContext;
+        if (itemContext != null) {
+          Scrollable.ensureVisible(
+            itemContext,
+            duration: const Duration(milliseconds: 300),
+            alignment: 0.1,
+          );
+        }
+      });
+    }
+  }
 
   String get _plainText {
     final buffer = StringBuffer()
@@ -465,90 +508,170 @@ class _MafatihSectionPageState extends State<MafatihSectionPage> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      body: widget.isIndexSection
+          ? _buildIndexList(theme)
+          : _buildBody(theme, section),
+    );
+  }
+
+  Widget _buildBody(ThemeData theme, MafatihSection section) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      children: [
+        Text(
+          widget.partTitle,
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: theme.colorScheme.primary,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          section.title,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (section.intro.isNotEmpty)
+          _BodyView(
+            text: section.intro,
+            fontSize: _fontSize,
+            quranic: _isSurahTitle(section.title),
+          ),
+        for (final item in section.items)
+          _buildGenericItem(theme, section, item),
+      ],
+    );
+  }
+
+  Widget _buildGenericItem(
+    ThemeData theme,
+    MafatihSection section,
+    MafatihItem item,
+  ) {
+    final highlighted = item.id == widget.highlightItemId;
+    return Container(
+      key: _itemKeys.putIfAbsent(item.id, GlobalKey.new),
+      padding: highlighted ? const EdgeInsets.all(8) : EdgeInsets.zero,
+      margin: const EdgeInsets.only(top: 18),
+      decoration: highlighted
+          ? BoxDecoration(
+              color: theme.colorScheme.primaryContainer.withValues(
+                alpha: 0.35,
+              ),
+              borderRadius: BorderRadius.circular(12),
+            )
+          : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            widget.partTitle,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: theme.colorScheme.primary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            section.title,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 12),
-          if (section.intro.isNotEmpty)
-            _BodyView(
-              text: section.intro,
-              fontSize: _fontSize,
-              quranic: _isSurahTitle(section.title),
-            ),
-          for (final item in section.items) ...[
-            const SizedBox(height: 18),
-            if (item.title.isNotEmpty || item.type.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 4,
-                      height: 20,
-                      margin: const EdgeInsetsDirectional.only(top: 2, end: 10),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.primary,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
+          if (item.title.isNotEmpty || item.type.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 4,
+                    height: 20,
+                    margin: const EdgeInsetsDirectional.only(top: 2, end: 10),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primary,
+                      borderRadius: BorderRadius.circular(2),
                     ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (item.title.isNotEmpty)
-                            Text(
-                              item.title,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: theme.colorScheme.secondary,
-                              ),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (item.title.isNotEmpty)
+                          Text(
+                            item.title,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: theme.colorScheme.secondary,
                             ),
-                          if (item.type.isNotEmpty) ...[
-                            const SizedBox(height: 6),
-                            _TypeBadge(label: item.type),
-                          ],
+                          ),
+                        if (item.type.isNotEmpty) ...[
+                          const SizedBox(height: 6),
+                          _TypeBadge(label: item.type),
                         ],
-                      ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            if (item.text.isNotEmpty)
-              _BodyView(
-                text: item.text,
-                fontSize: _fontSize,
-                quranic:
-                    _isSurahTitle(item.title) || _isSurahTitle(section.title),
-              ),
-            for (final narration in item.narrations) ...[
-              const SizedBox(height: 8),
-              _QuoteBlock(text: narration, fontSize: _fontSize - 1),
-            ],
-            if (item.notices.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              _NoticesBlock(notices: item.notices),
-            ],
-            if (item.footnotes.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              _FootnotesBlock(footnotes: item.footnotes),
-            ],
+            ),
+          if (item.text.isNotEmpty)
+            _BodyView(
+              text: item.text,
+              fontSize: _fontSize,
+              quranic:
+                  _isSurahTitle(item.title) || _isSurahTitle(section.title),
+            ),
+          for (final narration in item.narrations) ...[
+            const SizedBox(height: 8),
+            _QuoteBlock(text: narration, fontSize: _fontSize - 1),
+          ],
+          if (item.notices.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            _NoticesBlock(notices: item.notices),
+          ],
+          if (item.footnotes.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            _FootnotesBlock(footnotes: item.footnotes),
           ],
         ],
       ),
+    );
+  }
+
+  /// Renders the printed book's "فهرس" (table of contents) as a tappable
+  /// list: entries with a resolved [MafatihSectionPage.indexTargets] jump
+  /// straight to what they refer to; the rest stay inert, exactly as
+  /// before, rather than risk a guessed link to the wrong place.
+  Widget _buildIndexList(ThemeData theme) {
+    final items = _section.items;
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
+      itemCount: items.length,
+      separatorBuilder: (_, _) => const Divider(height: 1),
+      itemBuilder: (context, i) {
+        final item = items[i];
+        final target = widget.indexTargets[item.id];
+        return ListTile(
+          enabled: target != null,
+          title: Text(
+            item.title.isNotEmpty ? item.title : item.text,
+            style: TextStyle(
+              color: target == null ? theme.colorScheme.onSurfaceVariant : null,
+            ),
+          ),
+          subtitle: item.title.isEmpty || item.text.isEmpty
+              ? null
+              : Text(
+                  item.text,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+          trailing: target == null
+              ? null
+              : const Icon(Icons.chevron_left, size: 20),
+          onTap: target == null
+              ? null
+              : () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => MafatihSectionPage(
+                      partTitle: target.partTitle,
+                      section: target.section,
+                      highlightItemId: target.itemId,
+                    ),
+                  ),
+                ),
+        );
+      },
     );
   }
 }

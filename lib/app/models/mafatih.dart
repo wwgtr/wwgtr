@@ -149,6 +149,21 @@ class MafatihSection {
       intro.trim().isEmpty && items.every((item) => item.text.trim().isEmpty);
 }
 
+/// A resolved cross-reference for a "فهرس" (index) entry: the actual
+/// section it refers to and, when the title match was precise enough, the
+/// exact item within it.
+class MafatihIndexTarget {
+  const MafatihIndexTarget({
+    required this.partTitle,
+    required this.section,
+    this.itemId,
+  });
+
+  final String partTitle;
+  final MafatihSection section;
+  final String? itemId;
+}
+
 class MafatihFootnote {
   const MafatihFootnote({required this.number, required this.text});
 
